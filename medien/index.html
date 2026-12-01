@@ -342,7 +342,7 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
       <div class="card">
         <h3>Spielplan Kampfmannschaft</h3>
         <p class="sub">Daraus entstehen „Nächstes Spiel“, „Spielplan“ und „Letztes Ergebnis“. Läuft ein Spiel in der Shot Map, zeigt der Bildschirm den Spielstand live. Danach übernimmt er das Ergebnis aus der Shot Map, solange du hier keines einträgst. Gegner-Logos kommen aus der Instagram-App.</p>
-        <div class="tw"><table class="gt"><thead><tr><th>Datum</th><th>Zeit</th><th>Ort</th><th>Gegner</th><th>Kürzel</th><th>Gunners : Gegner</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
+        <div class="note" id="ig-info" style="margin-bottom:10px"></div><div class="tw"><table class="gt"><thead><tr><th>Datum</th><th>Zeit</th><th>Ort</th><th>Gegner</th><th>Kürzel</th><th>Gunners : Gegner</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
         <button class="btn y" id="g-add" style="margin-top:8px">+ Spiel</button>
       </div>
       <div class="card">
@@ -411,7 +411,10 @@ const words=n=>String(n||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe
 /* Gegner-Logos aus der Instagram-App: fest zugeordnet (ig_docs logo:<gegner>) oder automatisch nach Namen (ig_photos, Reiter „logos“) */
 function oppLogo(name){
   if(!name)return '';const a=IGL[slug(name)];if(a&&a.none)return '';if(a&&a.url)return a.url;
-  const W=words(name);if(!W.length)return '';const l=IGP.find(p=>words(p.name).some(w=>W.includes(w)));return l?l.url:'';
+  const W=words(name);if(!W.length)return '';const hit=n=>words(n).some(w=>W.includes(w));
+  // gleicher Gegner, in der Instagram-App aber etwas anders geschrieben (z. B. „HC Kufstein Dragons“)
+  const d=Object.entries(IGL).find(([k,v])=>v&&v.url&&!v.none&&(hit(v.opp)||hit(k.replace(/-/g,' '))));if(d)return d[1].url;
+  const l=IGP.find(p=>hit(p.name));return l?l.url:'';
 }
 
 /* Shot Map: Spielstand */
@@ -611,12 +614,14 @@ function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({S,SM:SM.filt
 const daysAgo=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 
 /* ---------- Laden ---------- */
-const errMsg=e=>{const m=(e&&e.message)||'';if(/fetch|network/i.test(m))return 'keine Verbindung';if(/row-level|permission|policy/i.test(m))return 'keine Berechtigung';if(/md_state|relation|does not exist/i.test(m))return 'Tabelle fehlt (medien-setup.sql ausführen)';return m||'unbekannter Fehler'};
+const errMsg=e=>{const m=(e&&e.message)||String(e||'');if(/fetch|network/i.test(m))return 'keine Verbindung';if(/row-level|permission|policy/i.test(m))return 'keine Berechtigung';if(/md_state|relation|does not exist/i.test(m))return 'Tabelle fehlt (medien-setup.sql ausführen)';return m||'unbekannter Fehler'};
 async function loadState(){const {data,error}=await sb.from('md_state').select('state').eq('id',ROW).maybeSingle();if(error)throw error;return data?data.state:null}
 async function loadSM(){try{const {data,error}=await sb.from('sm_games').select('id,data');if(error)throw error;SM=(data||[]).map(r=>r.data&&Object.assign({},r.data,{id:r.id})).filter(Boolean);return true}catch(e){return false}}
+let IGERR='';
 async function loadIG(){
-  try{const {data,error}=await sb.from('ig_docs').select('key,data').like('key','logo:%');if(!error){IGL={};(data||[]).forEach(r=>{IGL[r.key.slice(5)]=r.data||{}})}}catch(e){}
-  try{const {data,error}=await sb.from('ig_photos').select('url,name').eq('tab','logos');if(!error)IGP=(data||[]).filter(p=>p.url).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'))}catch(e){}
+  IGERR='';
+  try{const {data,error}=await sb.from('ig_docs').select('key,data').like('key','logo:%');if(error)IGERR=errMsg(error);else{IGL={};(data||[]).forEach(r=>{IGL[r.key.slice(5)]=r.data||{}})}}catch(e){IGERR=errMsg(e)}
+  try{const {data,error}=await sb.from('ig_photos').select('url,name').eq('tab','logos');if(error)IGERR=IGERR||errMsg(error);else IGP=(data||[]).filter(p=>p.url).sort((a,b)=>(a.name||'').localeCompare(b.name||'','de'))}catch(e){IGERR=IGERR||errMsg(e)}
 }
 let lastOk=0;
 function net(ok){const n=$('#netst');if(ok){lastOk=Date.now();n.hidden=true;return}n.hidden=false;n.textContent=lastOk?'Offline · zeige den Stand von '+pad(new Date(lastOk).getHours())+':'+pad(new Date(lastOk).getMinutes())+' Uhr':'Offline · keine Verbindung zum Server'}
@@ -689,6 +694,8 @@ function renderSponsors(){
     <div class="a"><label class="chk"><input type="checkbox" data-sf="on" data-id="${s.id}"${s.on?' checked':''}>an</label><button class="ib" data-sact="up" data-id="${s.id}" ${k?'':'disabled'} aria-label="nach oben">↑</button><label class="btn sm file">Logo<input type="file" accept="image/*" data-slogo="${s.id}"></label><button class="btn sm danger" data-sact="del" data-id="${s.id}">${armed==='s'+s.id?'Sicher?':'✕'}</button></div></div>`).join('')||'<p class="sub">Kein Sponsor gefunden.</p>';
 }
 function renderGames(){
+  const nl=new Set(IGP.map(p=>p.url).concat(Object.values(IGL).filter(v=>v&&v.url).map(v=>v.url))).size,miss=[...new Set(S.games.filter(g=>g.opp&&!oppLogo(g.opp)).map(g=>g.opp))];
+  $('#ig-info').innerHTML=IGERR?`<b>Gegner-Logos konnten nicht gelesen werden:</b> ${esc(IGERR)}. Wurde medien-setup.sql in Supabase ausgeführt?`:`<b>Gegner-Logos aus der Instagram-App:</b> ${nl} gefunden. ${miss.length?'Ohne Logo: '+esc(miss.join(', ')):'Alle Gegner haben ein Logo.'}`;
   $('#games').innerHTML=sortedGames().concat(S.games.filter(g=>!g.date)).map(g=>{const lg=oppLogo(g.opp),m=!manual(g)&&g.date?smFor(g):null,sc=m?smScore(m):null;
     return `<tr>
     <td><input type="date" id="gd-${g.id}" data-gf="date" data-id="${g.id}" value="${esc(g.date)}" aria-label="Datum"></td>
@@ -818,7 +825,7 @@ function wakeUi(){document.body.classList.add('active');clearTimeout(idleT);idle
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='03de4606ce';
+const BUILD='f420526d08';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
