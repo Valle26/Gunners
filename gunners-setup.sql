@@ -43,11 +43,12 @@ create or replace function public.g_is_admin()
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select is_admin from public.g_access where user_id = auth.uid() and status = 'ok'), false)
 $$;
+alter table public.g_access add column if not exists medien text;
 create or replace function public.g_app(app text)
 returns text language sql stable security definer set search_path = public as $$
   select case when a.status <> 'ok' then null
               when a.is_admin then 'admin'
-              else case app when 'kabine' then a.kabine when 'shotmap' then a.shotmap when 'kasse' then a.kasse when 'instagram' then a.instagram end end
+              else case app when 'kabine' then a.kabine when 'shotmap' then a.shotmap when 'kasse' then a.kasse when 'instagram' then a.instagram when 'medien' then a.medien end end
   from public.g_access a where a.user_id = auth.uid()
 $$;
 -- Die Kabine fragt ihre Rolle über kb_role() ab: jetzt aus den zentralen Rechten
@@ -100,7 +101,7 @@ drop policy if exists g_delete on public.g_access;
 create policy g_read on public.g_access for select to authenticated
   using (user_id = auth.uid() or public.g_is_admin());
 create policy g_join on public.g_access for insert to authenticated
-  with check (user_id = auth.uid() and status = 'wait' and not is_admin and kabine is null and shotmap is null and kasse is null and instagram is null and teams = '{}'::jsonb);
+  with check (user_id = auth.uid() and status = 'wait' and not is_admin and kabine is null and shotmap is null and kasse is null and instagram is null and medien is null and teams = '{}'::jsonb);
 create policy g_update on public.g_access for update to authenticated
   using (public.g_is_admin()) with check (public.g_is_admin());
 create policy g_delete on public.g_access for delete to authenticated
@@ -202,6 +203,8 @@ do $$ declare r record; begin
              using (public.g_app('shotmap') is not null) with check (public.g_app('shotmap') is not null)$p$;
     execute $p$create policy kb_sm_read on public.sm_games for select to authenticated
              using (public.g_kab_any())$p$;
+    execute $p$create policy md_sm_read on public.sm_games for select to authenticated
+             using (public.g_app('medien') is not null)$p$;
   end if;
 end $$;
 

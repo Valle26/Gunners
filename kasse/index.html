@@ -251,6 +251,37 @@
   .sheet .row-btns{display:flex; gap:10px}
   .ghost-btn{border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:13px; font-weight:600; flex:1}
 
+  /* Strichliste per Foto */
+  .tally-acts{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px}
+  .tally-btn{flex:1; min-width:190px; display:flex; align-items:center; justify-content:center; gap:8px; border:1.5px dashed var(--primary); background:var(--primary-soft); color:var(--primary); border-radius:12px; padding:12px; font-weight:700; cursor:pointer; position:relative; overflow:hidden; margin:0 !important; font-size:14.5px !important}
+  .tally-btn[hidden]{display:none !important}
+  .tally-btn input{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%}
+  .tally-link{border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:12px; padding:12px 14px; font-weight:600; font-size:13px}
+  .tally-photo{display:block; width:100%; max-height:190px; object-fit:cover; object-position:top; border-radius:12px; border:1px solid var(--line); margin-bottom:12px}
+  .tally-wait{display:flex; align-items:center; gap:12px; padding:18px 4px; color:var(--muted); font-weight:600}
+  .spin{width:22px; height:22px; flex:none; border-radius:50%; border:3px solid var(--line); border-top-color:var(--primary); animation:tspin .9s linear infinite}
+  @keyframes tspin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+  .tally-wrap{overflow-x:auto; margin:0 -4px}
+  .tally-table{width:100%; border-collapse:collapse; font-size:14px}
+  .tally-table th{font-size:11.5px; color:var(--muted); font-weight:700; text-align:center; padding:4px 3px; white-space:nowrap}
+  .tally-table th:first-child{text-align:left}
+  .tally-table th small{display:block; font-weight:600; color:var(--faint)}
+  .tally-table td{padding:7px 3px; border-top:1px solid var(--line); text-align:center; vertical-align:middle}
+  .tally-table td:first-child{text-align:left; min-width:150px}
+  .tally-table select{width:100%; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:7px 6px; font:inherit; font-weight:600}
+  .tally-table .read{display:block; font-size:11.5px; color:var(--faint); margin-top:3px}
+  .tally-table input{width:46px; text-align:center; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); border-radius:9px; padding:7px 2px; font:inherit; font-weight:700}
+  .tally-table td.sum{font-weight:700; white-space:nowrap; font-size:13px; color:var(--muted)}
+  .tally-table tr.warn td{background:var(--gold-soft)}
+  .tally-table tr.bad select{border-color:var(--owed); color:var(--owed)}
+  .tally-table .rm{border:none; background:none; color:var(--faint); font-size:16px; padding:4px}
+  .tally-sum{display:flex; justify-content:space-between; align-items:center; margin:12px 2px 4px; font-weight:700}
+  .tally-note{font-size:12.5px; color:var(--muted); line-height:1.45; margin:8px 2px}
+  .tally-note b{color:var(--ink)}
+  .tally-err{background:var(--owed-soft); color:var(--owed); border-radius:12px; padding:12px 14px; font-weight:600; font-size:14px; line-height:1.4}
+  @media (max-width:420px){.tally-table input{width:38px} .tally-table td:first-child{min-width:128px}}
+
   .settings-item{padding:14px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px}
   .settings-item:last-child{border-bottom:none}
   .settings-item .t{font-weight:600}
@@ -426,11 +457,20 @@
   </div>
 
   <div class="field" id="fGetraenk" style="display:none">
+    <div class="tally-acts"><label class="tally-btn" hidden>📷 Strichliste fotografieren<input type="file" id="tallyFile" accept="image/*" aria-label="Foto der Strichliste wählen"></label><button type="button" class="tally-link" id="tallyPrint">Leere Liste drucken</button></div>
     <label>Striche pro Spieler <span id="drinkTotalHint" style="color:var(--faint); font-weight:500"></span></label>
     <div class="list card" id="getraenkPlayers" style="box-shadow:none; max-height:46vh; overflow-y:auto"></div>
   </div>
 
   <button class="primary-btn" id="saveEntry">Erfassen</button>
+</div>
+
+<!-- Sheet: Strichliste per Foto -->
+<div class="sheet" id="tallySheet" role="dialog" aria-modal="true" aria-label="Strichliste auswerten">
+  <div class="grabber"></div>
+  <h3>Strichliste auswerten</h3>
+  <div id="tallyBody"></div>
+  <div class="row-btns" style="margin-top:12px"><button class="ghost-btn" id="tallyCancel">Abbrechen</button><button class="primary-btn" id="tallyBook" style="flex:2;margin-top:0" disabled>Buchen</button></div>
 </div>
 
 <!-- Sheet: Settings -->
@@ -625,7 +665,8 @@
       bank: (function(){ var b=(d.bank&&typeof d.bank==="object")?d.bank:{}; return {name:String(b.name||""), iban:String(b.iban||""), bic:String(b.bic||"")}; })(),
       players: (Array.isArray(d.players)? d.players : []).map(function(p){ return {id:p.id||uid(), name:p.name, createdMonth:p.createdMonth||cm}; }),
       catalog: Array.isArray(d.catalog)? d.catalog : base.catalog,
-      entries: Array.isArray(d.entries)? d.entries : []
+      entries: Array.isArray(d.entries)? d.entries : [],
+      tallyHashes: Array.isArray(d.tallyHashes)? d.tallyHashes.slice(-30) : []
     };
   }
   function save(){
@@ -1518,6 +1559,163 @@
   }
 
   if(window.matchMedia){ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if(state.theme==="auto") applyTheme(); }); }
+
+
+  /* ---------- Strichliste per Foto ---------- */
+  // Foto -> Supabase-Funktion "strichliste" (liest die Striche mit KI) -> Vorschlag prüfen -> buchen
+  var tally = null;
+  function drinkCats(){ return state.catalog.filter(function(c){ return c.type==="getraenk"; }); }
+  function nrmTok(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss").replace(/[^a-z]+/g," ").trim().split(/\s+/).filter(Boolean); }
+  function lev(a,b){ var m=a.length,n=b.length,d=[],i,j; if(!m) return n; if(!n) return m; for(i=0;i<=m;i++){ d[i]=[i]; } for(j=0;j<=n;j++){ d[0][j]=j; }
+    for(i=1;i<=m;i++) for(j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+  function sim(a,b){ return 1 - lev(a,b)/Math.max(a.length,b.length,1); }
+  function matchPlayer(name){
+    var t=nrmTok(name); if(!t.length) return {pid:null, score:0};
+    var best=null, bs=0;
+    state.players.forEach(function(p){
+      var pt=nrmTok(p.name); if(!pt.length) return;
+      var avg=t.reduce(function(acc,w){ var mx=0; pt.forEach(function(v){ mx=Math.max(mx, sim(w,v)); }); return acc+mx; },0)/t.length;
+      var whole=sim(t.slice().sort().join(" "), pt.slice().sort().join(" "));
+      var sc=Math.max(avg, whole);
+      if(sc>bs){ bs=sc; best=p; }
+    });
+    return bs>=0.8 ? {pid:best.id, score:bs} : {pid:null, score:bs};
+  }
+  function strHash(s){ var h=0, step=Math.max(1, Math.floor(s.length/4000)); for(var i=0;i<s.length;i+=step){ h=(h*31 + s.charCodeAt(i))|0; } return String(h)+":"+s.length; }
+  function shrinkImage(file, max, cb, fail){
+    var r=new FileReader();
+    r.onload=function(){ var im=new Image(); im.onload=function(){
+      var k=Math.min(1, max/Math.max(im.width, im.height)), c=document.createElement("canvas");
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      var x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL("image/jpeg", .86));
+    }; im.onerror=fail; im.src=r.result; };
+    r.onerror=fail; r.readAsDataURL(file);
+  }
+  function tallyFail(msg){
+    tally = tally || {};
+    $("#tallyBody").innerHTML = (tally.photo?'<img class="tally-photo" src="'+tally.photo+'" alt="Foto der Strichliste">':'')
+      + '<div class="tally-err">'+esc(msg)+'</div><p class="tally-note">Du kannst die Striche weiterhin von Hand im Getränke-Fenster eintragen.</p>';
+    $("#tallyBook").disabled = true;
+  }
+  function startTally(file){
+    var cats = drinkCats();
+    if(!cats.length){ toast("Erst im Katalog Getränke anlegen"); return; }
+    if(!state.players.length){ toast("Erst Spieler anlegen"); return; }
+    closeSheets(); showSheet("#tallySheet");
+    tally = {photo:null, rows:[], hint:""};
+    $("#tallyBook").disabled = true; $("#tallyBook").textContent = "Buchen";
+    $("#tallyBody").innerHTML = '<div class="tally-wait"><span class="spin"></span>Foto wird vorbereitet …</div>';
+    shrinkImage(file, 2000, function(dataUrl){
+      tally.photo = dataUrl; tally.hash = strHash(dataUrl);
+      $("#tallyBody").innerHTML = '<img class="tally-photo" src="'+dataUrl+'" alt="Foto der Strichliste"><div class="tally-wait"><span class="spin"></span>Striche werden gezählt … das dauert ein paar Sekunden.</div>';
+      if(!sb || !currentUser){ tallyFail("Die Auswertung geht nur, wenn du angemeldet bist."); return; }
+      sb.functions.invoke("strichliste", { body: {
+        image: dataUrl.split(",")[1], mediaType: "image/jpeg",
+        drinks: cats.map(function(c){ return c.label; }),
+        names: state.players.map(function(p){ return p.name; })
+      }}).then(function(res){
+        if(res.error){
+          var st = res.error.context && res.error.context.status;
+          if(st===404){ tallyFail("Die Foto-Auswertung ist noch nicht eingerichtet (Supabase-Funktion „strichliste“ fehlt)."); return; }
+          if(res.error.context && res.error.context.json){
+            res.error.context.json().then(function(j){ tallyFail(j && j.error ? j.error : "Auswertung fehlgeschlagen."); }).catch(function(){ tallyFail("Auswertung fehlgeschlagen."); });
+          } else tallyFail("Auswertung fehlgeschlagen: " + (res.error.message||""));
+          return;
+        }
+        var d = res.data || {};
+        if(d.error){ tallyFail(d.error); return; }
+        tally.hint = d.hinweis || "";
+        tally.rows = (d.zeilen||[]).map(function(z){
+          var m = matchPlayer(z.name), counts = {};
+          cats.forEach(function(c){ var n = z.striche ? z.striche[c.label] : 0; counts[c.id] = Math.max(0, Math.round(+n||0)); });
+          return {read: z.name, pid: m.pid, sure: m.score>=0.95, unsure: !!z.unsicher, counts: counts};
+        }).filter(function(r){ return Object.keys(r.counts).some(function(k){ return r.counts[k]>0; }); });
+        renderTally();
+      }).catch(function(){ tallyFail("Keine Verbindung zum Server. Bitte nochmal versuchen."); });
+    }, function(){ tallyFail("Dieses Bild konnte nicht geöffnet werden. Bitte ein JPG oder PNG verwenden."); });
+  }
+  function renderTally(){
+    var cats = drinkCats(), used = {};
+    tally.rows.forEach(function(r){ if(r.pid) used[r.pid] = (used[r.pid]||0) + 1; });
+    var players = state.players.slice().sort(function(a,b){ return a.name.localeCompare(b.name,"de"); });
+    var totQ = 0, totE = 0, unmatched = 0, unsure = 0;
+    var rowsHtml = tally.rows.map(function(r, i){
+      var q = 0, e = 0;
+      cats.forEach(function(c){ var n = r.counts[c.id]||0; q += n; e += n*c.amount; });
+      var dup = r.pid && used[r.pid] > 1, bad = !r.pid, warn = !bad && (r.unsure || !r.sure || dup);
+      if(r.pid){ totQ += q; totE += e; } else unmatched++;
+      if(warn) unsure++;
+      return '<tr class="'+(bad?"bad":warn?"warn":"")+'"><td><select data-tp="'+i+'" aria-label="Spieler für Zeile '+(i+1)+'"><option value="">– nicht buchen –</option>'
+        + players.map(function(p){ return '<option value="'+p.id+'"'+(p.id===r.pid?" selected":"")+'>'+esc(p.name)+'</option>'; }).join("")
+        + '</select>' + (r.read ? '<span class="read">gelesen: „'+esc(r.read)+'“'+(r.unsure?' · unsicher':'')+(dup?' · doppelt':'')+'</span>' : '') + '</td>'
+        + cats.map(function(c){ return '<td><input type="number" min="0" max="99" inputmode="numeric" data-tr="'+i+'" data-tc="'+c.id+'" value="'+(r.counts[c.id]||0)+'" aria-label="'+esc(c.label)+'"></td>'; }).join("")
+        + '<td class="sum">'+money(e)+'</td><td><button class="rm" data-trm="'+i+'" aria-label="Zeile entfernen">✕</button></td></tr>';
+    }).join("");
+    var seen = (state.tallyHashes||[]).filter(function(h){ return h.h===tally.hash; })[0];
+    $("#tallyBody").innerHTML = '<img class="tally-photo" src="'+tally.photo+'" alt="Foto der Strichliste">'
+      + (seen ? '<div class="tally-err" style="margin-bottom:10px">Dieses Foto wurde am '+new Date(seen.ts).toLocaleDateString("de-AT")+' schon gebucht. Bitte nicht doppelt buchen.</div>' : '')
+      + (tally.rows.length ? '<div class="tally-wrap"><table class="tally-table"><thead><tr><th>Spieler</th>'
+        + cats.map(function(c){ return '<th>'+esc(c.label)+'<small>'+money(c.amount)+'</small></th>'; }).join("")
+        + '<th>€</th><th></th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'
+        : '<p class="tally-note"><b>Auf dem Foto wurden keine Striche gefunden.</b> Ist die ganze Liste scharf und gerade im Bild?</p>')
+      + '<button type="button" class="tally-link" id="tallyAddRow" style="margin-top:10px">+ Zeile hinzufügen</button>'
+      + '<div class="tally-sum"><span>'+totQ+' Striche</span><span>'+money(totE)+'</span></div>'
+      + '<p class="tally-note">Bitte kurz mit dem Foto vergleichen und korrigieren.'
+      + (unsure ? ' <b>Gelb</b> = unsicher gelesen oder Name nur ähnlich.' : '')
+      + (unmatched ? ' <b>Rot</b> = Name nicht gefunden, diese Zeile wird nur gebucht, wenn du einen Spieler auswählst.' : '')
+      + (tally.hint ? '<br>Hinweis: '+esc(tally.hint) : '') + '</p>';
+    $("#tallyBook").disabled = totQ===0;
+    $("#tallyBook").textContent = totQ ? (totQ+" Striche buchen · "+money(totE)) : "Buchen";
+  }
+  $("#tallyFile").addEventListener("change", function(){ var f=this.files && this.files[0]; this.value=""; if(f) startTally(f); });
+  $("#tallyBody").addEventListener("change", function(e){
+    var t=e.target;
+    if(t.dataset.tp!=null){ var r=tally.rows[+t.dataset.tp]; r.pid=t.value||null; r.sure=true; r.unsure=false; renderTally(); return; }
+    if(t.dataset.tr!=null){ tally.rows[+t.dataset.tr].counts[t.dataset.tc]=Math.max(0, Math.min(99, parseInt(t.value,10)||0)); renderTally(); }
+  });
+  $("#tallyBody").addEventListener("click", function(e){
+    var rm=e.target.closest("[data-trm]"); if(rm){ tally.rows.splice(+rm.dataset.trm,1); renderTally(); return; }
+    if(e.target.closest("#tallyAddRow")){ var c={}; drinkCats().forEach(function(x){ c[x.id]=0; }); tally.rows.push({read:"", pid:null, sure:true, unsure:false, counts:c}); renderTally(); }
+  });
+  $("#tallyCancel").addEventListener("click", function(){ tally=null; closeSheets(); });
+  $("#tallyBook").addEventListener("click", function(){
+    if(!tally || !tally.rows) return;
+    var cats = drinkCats(), ts = Date.now(), total = 0, sum = 0;
+    tally.rows.forEach(function(r){
+      if(!r.pid || !playerById(r.pid)) return;
+      cats.forEach(function(c){
+        var q = r.counts[c.id]||0; if(q<=0) return;
+        state.entries.push({id:uid(), ts:ts, type:"getraenk", label:c.label+" ×"+q, amount:Math.round(c.amount*q*100)/100, qty:q, unit:c.amount, playerId:r.pid, paid:false});
+        total += q; sum += c.amount*q;
+      });
+    });
+    if(!total){ toast("Nichts zu buchen"); return; }
+    state.tallyHashes = (state.tallyHashes||[]).concat([{h:tally.hash, ts:ts}]).slice(-30);
+    save(); renderAll(); closeSheets(); tally=null;
+    toast(total+" Striche gebucht · "+money(sum));
+  });
+  // Leere Strichliste mit allen aktuellen Spielern und Getränken drucken
+  $("#tallyPrint").addEventListener("click", function(){
+    var cats = drinkCats();
+    if(!cats.length){ toast("Erst im Katalog Getränke anlegen"); return; }
+    var players = state.players.slice().sort(function(a,b){ return a.name.localeCompare(b.name,"de"); });
+    var mon = new Date().toLocaleDateString("de-AT",{month:"long", year:"numeric"});
+    var html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Strichliste '+esc(mon)+'</title><style>'
+      + '@page{size:A4 portrait;margin:12mm}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}'
+      + 'h1{font-size:20pt;margin:0 0 2mm;letter-spacing:.5pt}h2{font-size:12pt;font-weight:normal;margin:0 0 2mm;color:#444}p{font-size:9pt;color:#555;margin:0 0 4mm}'
+      + 'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1.2pt solid #222;padding:0 2mm}th{background:#f5c518;font-size:11pt;height:9mm}'
+      + 'td{height:'+(players.length>26?7.5:9)+'mm;font-size:11pt}td.n{font-weight:bold;width:52mm}tr.pr td{height:6mm;font-size:9pt;color:#555;text-align:center;background:#fafafa}'
+      + '</style></head><body><h1>GUNNERS · STRICHLISTE GETRÄNKE</h1><h2>Kampfmannschaft · '+esc(mon)+'</h2>'
+      + '<p>Pro Getränk einen Strich ins Kästchen. Fünf Striche als Bündel (4 + 1 quer). Liste gerade und ganz fotografieren.</p>'
+      + '<table><thead><tr><th style="text-align:left">Name</th>'+cats.map(function(c){ return '<th>'+esc(c.label)+'</th>'; }).join("")+'</tr></thead><tbody>'
+      + '<tr class="pr"><td>Preis pro Stück</td>'+cats.map(function(c){ return '<td>'+money(c.amount)+'</td>'; }).join("")+'</tr>'
+      + players.map(function(p){ return '<tr><td class="n">'+esc(p.name)+'</td>'+cats.map(function(){ return '<td></td>'; }).join("")+'</tr>'; }).join("")
+      + '</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+    var w = window.open("", "_blank");
+    if(!w){ toast("Bitte Pop-ups für diese Seite erlauben"); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  });
 
   /* ---------- authentication + approval ---------- */
   var currentUser = null, isAdmin = false;

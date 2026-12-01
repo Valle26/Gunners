@@ -10,11 +10,12 @@
 -- 1. Recht „Instagram“ pro Person
 alter table public.g_access add column if not exists instagram text check (instagram in ('edit'));
 
+alter table public.g_access add column if not exists medien text;
 create or replace function public.g_app(app text)
 returns text language sql stable security definer set search_path = public as $$
   select case when a.status <> 'ok' then null
               when a.is_admin then 'admin'
-              else case app when 'kabine' then a.kabine when 'shotmap' then a.shotmap when 'kasse' then a.kasse when 'instagram' then a.instagram end end
+              else case app when 'kabine' then a.kabine when 'shotmap' then a.shotmap when 'kasse' then a.kasse when 'instagram' then a.instagram when 'medien' then a.medien end end
   from public.g_access a where a.user_id = auth.uid()
 $$;
 grant execute on function public.g_app(text) to authenticated;
@@ -22,7 +23,7 @@ grant execute on function public.g_app(text) to authenticated;
 -- Neue Registrierungen dürfen sich kein Recht selbst geben
 drop policy if exists g_join on public.g_access;
 create policy g_join on public.g_access for insert to authenticated
-  with check (user_id = auth.uid() and status = 'wait' and not is_admin and kabine is null and shotmap is null and kasse is null and instagram is null and teams = '{}'::jsonb);
+  with check (user_id = auth.uid() and status = 'wait' and not is_admin and kabine is null and shotmap is null and kasse is null and instagram is null and medien is null and teams = '{}'::jsonb);
 
 -- 2. Spiele, Einträge pro Spiel (Torschützen, Spieler des Spiels …) und Gegner-Logos
 create table if not exists public.ig_docs (
