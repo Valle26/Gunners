@@ -706,9 +706,14 @@ html.mobon,html.mobon body{overflow:hidden}
 .cbar i.l b{right:0;background:var(--accent)}.cbar i.r b{left:0;background:#9aa0ab}
 .cv{font-family:var(--display);font-weight:700;font-size:38px;color:#c9ccd2}
 .cv em{font-style:normal;color:var(--accent)}
-.stage:has(.kqr) .tvh{max-width:1080px}.stage:has(.kqr) .tvh>div{flex:1}.stage:has(.kqr) .tvh .m{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kqr{position:absolute;top:34px;right:60px;display:flex;align-items:center;gap:22px;background:#16171a;border:1px solid #2a2b30;border-radius:18px;padding:14px 14px 14px 24px;z-index:2}
-.kqr svg{width:150px;height:150px;border-radius:10px;display:block}
+.stage:has(.kcomb) .tvh{max-width:1480px}.stage:has(.kcomb) .tvh>div{flex:1}.stage:has(.kcomb) .tvh .m{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Kassen-Folie: Uhr oben rechts, QR-Code unten rechts unter der Rangliste */
+.stage:has(.kcomb) .tvclock{top:66px;bottom:auto}
+.kqr{display:flex;align-items:center;justify-content:space-between;gap:22px;background:#16171a;border:1px solid #2a2b30;border-radius:18px;padding:12px 12px 12px 24px;margin-top:auto;flex:none}
+.kqr svg{width:140px;height:140px;border-radius:10px;display:block;flex:none}
+.kqrt{text-align:left!important}
+.kcol:has(.kqr) .kpod.sm{height:300px}.kcol:has(.kqr) .kpod.sm .kpav{width:84px;height:84px}.kcol:has(.kqr) .kpod.sm .kq.p1 .kpav{width:100px;height:100px}
+.kcol:has(.kqr) .kpod.sm .kq.p1 .kstep{height:96px}.kcol:has(.kqr) .kpod.sm .kq.p2 .kstep{height:70px}.kcol:has(.kqr) .kpod.sm .kq.p3 .kstep{height:50px}.kcol:has(.kqr) .kpod.sm .kstep{font-size:40px}
 .kqrt{display:grid;gap:4px;text-align:right;font-size:20px;color:#b5b3ab}
 .kqrt b{font-family:var(--display);font-weight:700;font-size:30px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
 .kqri{font-family:var(--display);font-weight:600;font-size:24px;color:#f1efe8;letter-spacing:.04em;white-space:nowrap}
@@ -2036,12 +2041,11 @@ function tvKasse(){
   const paid=k.rows.filter(r=>r.paid>0).sort((a,b)=>b.paid-a.paid);
   const n=open.length,cols=n>9?2:1,maxRows=11,show=open.slice(0,cols*maxRows),rowsN=Math.max(1,Math.ceil(show.length/cols));
   const meta=`Kassastand ${eur(k.stand)} · offen gesamt ${eur(k.open)}`;
-  const top=paid.slice(0,3),rest=paid.slice(3,10),ord=[1,0,2].filter(i=>top[i]);
-  const qr=kasseQR();
-  return tvHead('Mannschaftskasse','Strafen und Rangliste',meta,qr?'':demoTag())+qr+
+  const qr=kasseQR(),top=paid.slice(0,3),rest=paid.slice(3,qr?7:10),ord=[1,0,2].filter(i=>top[i]);
+  return tvHead('Mannschaftskasse','Strafen und Rangliste',meta,demoTag())+
   `<div class="kcomb"><section class="kcol"><h4>Offen · bis Monatsende zahlen</h4>${show.length?`<div class="kopen" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rowsN},minmax(0,1fr))">${show.map((r,i)=>`<div class="kor" style="--d:${Math.min(.1+i*.04,1).toFixed(2)}s">${kAv(r,'koav')}<span class="kon fit">${r.p?`${r.p.num?`<em>${esc(r.p.num)}</em>`:''}${esc(r.p.last)} <small>${esc(r.p.first)}</small>`:esc(r.name)}</span><span class="koa"><b>${r.open>0?eur(r.open):''}</b>${r.beer>0?`<small>+${r.beer} ${r.beer===1?'Kiste':'Kisten'}</small>`:''}</span></div>`).join('')}</div>${n>show.length?`<div class="kmore">+ ${n-show.length} weitere</div>`:''}`:'<div class="kdone s">Alles bezahlt.</div>'}</section>
   <section class="kcol"><h4>Rangliste · eingezahlt</h4>${paid.length?`<div class="kpod sm">${ord.map(i=>{const r=top[i];return `<div class="kq p${i+1}" style="--d:${(.3+(2-i)*.2).toFixed(2)}s">${kAv(r,'kpav')}<div class="kpn fit">${r.p?esc(r.p.last):esc(r.name)}</div><div class="kpv">${eur(r.paid)}</div><div class="kstep"><span>${i+1}</span></div></div>`}).join('')}</div>
-  ${rest.length?`<div class="krest">${rest.map((r,i)=>`<div class="kli" style="--d:${(.9+i*.05).toFixed(2)}s"><span class="krk">${i+4}.</span><span class="kln fit">${r.p?esc(r.p.last+' '+r.p.first):esc(r.name)}</span><b>${eur(r.paid)}</b></div>`).join('')}</div>`:''}`:'<div class="kdone s">Noch keine Einzahlungen.</div>'}</section></div>`;
+  ${rest.length?`<div class="krest">${rest.map((r,i)=>`<div class="kli" style="--d:${(.9+i*.05).toFixed(2)}s"><span class="krk">${i+4}.</span><span class="kln fit">${r.p?esc(r.p.last+' '+r.p.first):esc(r.name)}</span><b>${eur(r.paid)}</b></div>`).join('')}</div>`:''}`:'<div class="kdone s">Noch keine Einzahlungen.</div>'}${qr}</section></div>`;
 }
 const demoTag=()=>EXT.demo?'Beispieldaten':'';
 

@@ -233,6 +233,64 @@ textarea{min-height:70px;resize:vertical}
 .st .pst.rl{bottom:120px}
 .st .pst .bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) brightness(.4)}
 .st .pst img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+
+/* ---------- Übergänge: zwei Ebenen, Schrägblende in Vereinsfarben, danach bauen sich die Elemente auf ---------- */
+.st .ly{position:absolute;inset:0;overflow:hidden;background:#08090b;z-index:0;isolation:isolate}
+.st .ly.nw{z-index:1}
+.st .ly.nw{animation:lyin 0s var(--cut,.52s) both}
+@keyframes lyin{from{visibility:hidden}to{visibility:visible}}
+.st .tr{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.st .tr i{position:absolute;top:-25%;bottom:-25%;left:0;width:200%;transform:translateX(100%) skewX(-16deg);animation:trs 1.05s cubic-bezier(.55,0,.45,1) both}
+.st .tr .b1{background:var(--y)}
+.st .tr .b2{background:linear-gradient(90deg,#0b0c0e 0 93%,var(--y) 93% 95.5%,#0b0c0e 95.5% 96.5%,var(--y) 96.5%);animation-delay:.07s}
+@keyframes trs{from{transform:translateX(100%) skewX(-16deg)}to{transform:translateX(-215%) skewX(-16deg)}}
+.st .tr img{position:absolute;left:50%;top:50%;width:330px;transform:translate(-50%,-50%);animation:trl 1.12s cubic-bezier(.3,.7,.3,1) both;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+@keyframes trl{0%,30%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}44%,58%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}74%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+.st.fx .in{animation-delay:calc(var(--d,.25s) + var(--t0,0s))}
+.st.tx{--t0:.5s}
+/* Hintergrund-Flächen fahren herein */
+.st.fx .pan{animation:panR 1s cubic-bezier(.2,.8,.2,1) var(--t0,0s) both}.st.fx .pan2{animation:panR 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--t0,0s) + .08s) both}
+.st.fx .half{animation:panL 1s cubic-bezier(.2,.8,.2,1) var(--t0,0s) both}.st.fx .half2{animation:panL 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--t0,0s) + .08s) both}
+.st.fx .slash{animation:panR 1.2s cubic-bezier(.2,.8,.2,1) var(--t0,0s) both}
+@keyframes panR{from{transform:translateX(130%) skewX(-14deg)}to{transform:skewX(-14deg)}}
+@keyframes panL{from{transform:translateX(-130%) skewX(-14deg)}to{transform:skewX(-14deg)}}
+/* Überschriften steigen aus einer Maske */
+.st.fx .spl h1,.st.fx .hd h2,.st.fx .inf h1,.st.fx .lt h3{animation:rise .9s cubic-bezier(.2,.85,.2,1) both;animation-delay:calc(var(--t0,0s) + .3s)}
+@keyframes rise{from{clip-path:inset(0 0 100% 0);transform:translateY(60px)}to{clip-path:inset(-10% -10% -10% -10%);transform:none}}
+.st.fx .spl .lab,.st.fx .inf .lab{animation:grow .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t0,0s) + .15s);transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+/* Sponsor-Logo: scharf stellen und ein Lichtstreif läuft darüber */
+.st.fx .bigl.in{animation:logoin 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t0,0s) + .35s)}
+@keyframes logoin{from{opacity:0;transform:scale(.8);filter:blur(16px)}to{opacity:1;transform:none;filter:none}}
+.st .bigl{overflow:hidden}
+.st.fx .bigl::after{content:"";position:absolute;top:-20%;bottom:-20%;width:180px;left:-30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-18deg);mix-blend-mode:overlay;animation:shine 1.3s ease-in-out both;animation-delay:calc(var(--t0,0s) + 1.4s)}
+@keyframes shine{from{left:-30%}to{left:130%}}
+/* Partnerwand: Kacheln klappen nacheinander auf */
+.st.fx .wall .t.in{animation:flip .75s cubic-bezier(.2,.8,.25,1.05) both;animation-delay:calc(var(--d,.2s) + var(--t0,0s))}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-85deg) translateY(30px)}to{opacity:1;transform:none}}
+/* Spiel: Logos fliegen von den Seiten herein, VS knallt, Zahlen springen auf */
+.st.fx .gl.in{animation:fromL 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t0,0s) + .2s)}
+.st.fx .op.in{animation:fromR 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t0,0s) + .35s)}
+@keyframes fromL{from{opacity:0;transform:translateX(-260px) rotate(-14deg) scale(.85)}to{opacity:1;transform:none}}
+@keyframes fromR{from{opacity:0;transform:translateX(260px) rotate(14deg) scale(.85)}to{opacity:1;transform:none}}
+.st.fx .vs.in{animation:slam .55s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--t0,0s) + .75s)}
+@keyframes slam{from{opacity:0;transform:scale(3.2);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.st.fx .info .box{animation:flip .6s cubic-bezier(.2,.8,.25,1.05) both}
+.st.fx .info .box:nth-child(1){animation-delay:calc(var(--t0,0s) + .45s)}.st.fx .info .box:nth-child(2){animation-delay:calc(var(--t0,0s) + .55s)}.st.fx .info .box:nth-child(3){animation-delay:calc(var(--t0,0s) + .65s)}
+.st.fx .sc .n span{display:inline-block;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--t0,0s) + .8s)}
+.st.fx .sc .n span+i+span{animation-delay:calc(var(--t0,0s) + .95s)}
+@keyframes pop{from{opacity:0;transform:scale(1.8)}to{opacity:1;transform:none}}
+.st.fx .tm2.in{animation:fromL .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--t0,0s) + .2s)}
+.st.fx .sb .tm2.in:last-child{animation-name:fromR}
+.st.fx .tbl .r.in{animation:slideL .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,.2s) + var(--t0,0s))}
+@keyframes slideL{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}
+/* Bilder bewegen sich langsam (Ken-Burns) */
+.st .infimg,.st .pst .bg{animation:kb 22s linear both}
+.st .pst img{animation:kb2 16s ease-out both}
+@keyframes kb{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes kb2{from{transform:scale(1.05)}to{transform:scale(1)}}
+.st .infimg{transform-origin:70% 40%}
+@media (prefers-reduced-motion:reduce){.st .tr{display:none}.st .ly.nw{animation:none}.st.fx *,.st.fx *::after,.st .infimg,.st .pst .bg,.st .pst img{animation:none!important}}
 /* ---------- Live ---------- */
 .st .hdr .live,.st .bugr .live{display:flex;align-items:center;gap:12px;background:#d71f26;color:#fff;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.06em;padding:6px 18px 4px;margin-left:auto;margin-right:10px;border-radius:4px;white-space:nowrap}
 .st .bugr .live{margin:0}
@@ -454,7 +512,7 @@ function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube(
 const ytT=u=>{const m=String(u||'').match(/[?&](?:t|start)=(\d+)s?/);return m?+m[1]:0};
 const secs=v=>{v=String(v==null?'':v).trim();if(!v)return null;const p=v.split(':').map(Number);if(p.some(x=>isNaN(x)||x<0))return null;return p.reduce((a,b)=>a*60+b,0)};
 function cut(s){const a=secs(s.start),st=a!=null?a:(s.type==='clip'?ytT(s.url):0),en=secs(s.end);return {st,en:en!=null&&en>st?en:null}}
-function mediaDur(s){const c=cut(s);if(c.en!=null)return c.en-c.st;const n=+s.secs;return n>0?Math.min(n,1800):null}
+function mediaDur(s){const c=cut(s);if(c.en!=null)return c.en-c.st;if(s.type==='clip')return null;const n=+s.secs;return n>0?Math.min(n,1800):null}
 
 /* ---------- Ablauf bauen ---------- */
 function usable(s){
@@ -487,7 +545,7 @@ function buildList(){
 }
 const itemKey=it=>it.kind==='sponsor'?'sp:'+it.sp.id+':'+it.n:it.kind==='wall'?'wall:'+it.page:it.kind+':'+it.slide.id;
 const label=it=>it.kind==='sponsor'?it.sp.name:it.kind==='wall'?`Partnerwand ${it.page+1}/${it.pages}`:(it.kind==='clip'||it.kind==='video'||it.kind==='image'||it.kind==='info')?(it.slide.title||TYPES[it.kind]):it.kind==='next'&&liveNow()?'Live-Spielstand':TYPES[it.kind];
-const itemDur=it=>it.kind==='clip'?(mediaDur(it.slide)||60):it.kind==='video'?mediaDur(it.slide):+S.set.dur;
+const itemDur=it=>(it.kind==='clip'||it.kind==='video')?mediaDur(it.slide):+S.set.dur;
 
 /* ---------- Folien zeichnen ---------- */
 function clockHtml(){const d=new Date();return `<span class="clk">${pad(d.getHours())}<i>:</i>${pad(d.getMinutes())}</span><span class="dt">${WD[d.getDay()]}<br>${pad(d.getDate())}.${pad(d.getMonth()+1)}.</span>`}
@@ -536,7 +594,7 @@ function slideHtml(it,i){
     return tex+hdr('LETZTES ERGEBNIS')+board(home,g.opp,g.abbr,h,a,`<span class="rl ${r}">${RESN[r]}</span>`,`${WD[dObj(g.date).getDay()]} ${dShort(g.date)} · ${home?'HEIMSPIEL':'AUSWÄRTS'}`)+rail(i)}
   if(it.kind==='clip'||it.kind==='video'){const s=it.slide,c=cut(s);let media;
     if(it.kind==='clip'){const id=ytId(s.url);
-      media=`<div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"></div><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&start=${c.st}${c.en!=null?'&end='+c.en:''}" allow="autoplay; encrypted-media" title="${esc(s.title||'Clip')}" tabindex="-1"></iframe>`}
+      media=`<div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"></div><iframe data-yt src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${c.st}${c.en!=null?'&end='+c.en:''}" allow="autoplay; encrypted-media" title="${esc(s.title||'Clip')}" tabindex="-1"></iframe>`}
     else media=`<video src="${esc(s.src)}${c.st||c.en!=null?`#t=${c.st}${c.en!=null?','+c.en:''}`:''}" autoplay muted playsinline preload="auto"></video>`;
     const lt=s.title||s.sub?`<div class="lt in hold" style="--d:.6s"><div class="a">${it.kind==='clip'?'CLIP':'VIDEO'}</div><div class="b"><h3>${esc(s.title||'')}</h3>${s.sub?`<small>${esc(s.sub)}</small>`:''}</div></div>`:'';
     return `<div class="ytf">${media}</div><div class="bug"><img src="gunners.png" alt=""><b>EC GUNNERS ZIRL</b></div><div class="bugr">${liveBug()}${S.set.clock?clockHtml():''}</div>${lt}`}
@@ -558,31 +616,72 @@ function fit(){
 try{new ResizeObserver(fit).observe(wrap)}catch(e){addEventListener('resize',fit)}
 const screenOn=()=>KIOSK||!$('#v-screen').hidden;
 function pbar(dur,elapsed){return dur&&playing?`<div class="pbar run" style="animation-duration:${dur}s;animation-delay:-${(elapsed||0).toFixed(2)}s"></div>`:''}
+let layer=null,yt=null,oldT=null;
+const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function setTimer(sec){clearTimeout(timer);if(playing&&screenOn())timer=setTimeout(()=>show(idx+1),sec*1000)}
+function setBar(dur,elapsed){if(!layer)return;const o=layer.querySelector('.pbar');if(o)o.remove();if(dur)layer.insertAdjacentHTML('beforeend',pbar(dur,elapsed))}
 function show(i,anim=true){
-  clearTimeout(timer);if(!S)return;
+  clearTimeout(timer);yt=null;if(!S)return;
   LIST=buildList();
-  if(!LIST.length){curKey='';st.innerHTML='<div class="tex"></div>'+hdr('MEDIEN')+'<div class="hd"><div><div class="k">GUNNERS MEDIEN</div><h2>Noch keine Folien</h2></div></div>';$('#now').textContent='Keine Folie aktiv';renderFlow();if(screenOn())timer=setTimeout(()=>show(0,false),30000);return}
+  if(!LIST.length){curKey='';layer=null;st.innerHTML='<div class="ly"><div class="tex"></div>'+hdr('MEDIEN')+'<div class="hd"><div><div class="k">GUNNERS MEDIEN</div><h2>Noch keine Folien</h2></div></div></div>';$('#now').textContent='Keine Folie aktiv';renderFlow();if(screenOn())timer=setTimeout(()=>show(0,false),30000);return}
   idx=((i%LIST.length)+LIST.length)%LIST.length;const it=LIST[idx];
   curKey=itemKey(it);t0=Date.now();curDur=itemDur(it);
-  st.innerHTML=slideHtml(it,idx)+pbar(curDur,0)+(anim?'<div class="wipe"></div>':'');
-  st.classList.toggle('fx',anim);fitTexts();
+  const tx=anim&&!reduced()&&!!st.querySelector('.ly');
+  // Neue Folie als eigene Ebene über die alte legen; die Schrägblende verdeckt den Wechsel
+  clearTimeout(oldT);st.querySelectorAll('.ly.old,.tr').forEach(x=>x.remove());
+  const prev=st.querySelector('.ly');
+  if(prev&&tx){prev.classList.add('old');prev.classList.remove('nw');oldT=setTimeout(()=>{prev.remove();st.querySelectorAll('.tr').forEach(x=>x.remove())},1300)}else st.innerHTML='';
+  layer=document.createElement('div');layer.className='ly'+(tx?' nw':'');layer.innerHTML=slideHtml(it,idx)+pbar(curDur,0);
+  st.appendChild(layer);
+  if(tx)st.insertAdjacentHTML('beforeend','<div class="tr"><i class="b1"></i><i class="b2"></i><img src="gunners.png" alt=""></div>');
+  st.classList.toggle('fx',anim);st.classList.toggle('tx',tx);fitTexts();
   $('#now').innerHTML=`Folie <b>${idx+1}</b> von ${LIST.length} · <b>${esc(label(it))}</b>`;
   renderFlow();
-  const v=st.querySelector('video');
+  const key=curKey,lead=tx?.5:0,mine=()=>curKey===key;
+  const v=layer.querySelector('video');
   if(v){v.muted=true;const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{});
-    v.addEventListener('error',()=>{if(curKey===itemKey(it)){clearTimeout(timer);if(playing&&screenOn())timer=setTimeout(()=>show(idx+1),2500)}});
-    if(!curDur){v.addEventListener('ended',()=>{if(curKey===itemKey(it)&&playing)show(idx+1)});
-      v.addEventListener('loadedmetadata',()=>{if(curKey!==itemKey(it)||!isFinite(v.duration))return;curDur=Math.max(3,v.duration-cut(it.slide).st);t0=Date.now();clearTimeout(timer);if(playing&&screenOn())timer=setTimeout(()=>show(idx+1),curDur*1000+1500);st.insertAdjacentHTML('beforeend',pbar(curDur,0))})}}
-  if(playing&&screenOn())timer=setTimeout(()=>show(idx+1),(curDur||600)*1000+(it.kind==='clip'?1500:0));
+    v.addEventListener('error',()=>{if(mine())setTimer(2.5)});
+    if(!curDur){v.addEventListener('ended',()=>{if(mine()&&playing)show(idx+1)});
+      v.addEventListener('loadedmetadata',()=>{if(!mine()||!isFinite(v.duration))return;curDur=Math.max(3,v.duration-cut(it.slide).st);t0=Date.now();setTimer(curDur+1.5);setBar(curDur,0)})}}
+  const f=layer.querySelector('iframe[data-yt]');
+  if(f){yt={win:null,key,known:false,c:cut(it.slide),tries:0};
+    // YouTube meldet über postMessage Länge, Position und Ende des Videos: so läuft jedes Video ganz durch
+    const hello=()=>{if(!yt||yt.key!==key||yt.known||!f.contentWindow)return;yt.win=f.contentWindow;
+      try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:key,channel:'widget'}),'*');
+        f.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onStateChange'],id:key,channel:'widget'}),'*');
+        f.contentWindow.postMessage(JSON.stringify({event:'command',func:'addEventListener',args:['onError'],id:key,channel:'widget'}),'*')}catch(e){}
+      if(++yt.tries<25)setTimeout(hello,1000)};
+    f.addEventListener('load',hello);setTimeout(hello,800);
+    // Meldet sich YouTube gar nicht (z. B. gesperrt), läuft der Clip höchstens bis zum eingetragenen Ende bzw. 3 Minuten
+    clearTimeout(timer);if(playing&&screenOn())timer=setTimeout(()=>{if(mine()&&!(yt&&yt.known))setTimer(curDur?Math.max(1,curDur-25):155)},25000);
+    return}
+  if(playing&&screenOn())timer=setTimeout(()=>show(idx+1),((curDur||600)+lead)*1000);
 }
+addEventListener('message',e=>{
+  if(!yt||!/(^|\.)youtube(-nocookie)?\.com$/.test((()=>{try{return new URL(e.origin).hostname}catch(x){return ''}})()))return;
+  if(yt.win&&e.source!==yt.win)return;
+  let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}if(!d||typeof d!=='object')return;
+  const key=yt.key,next=s=>{if(curKey===key&&playing&&screenOn()){clearTimeout(timer);timer=setTimeout(()=>{if(curKey===key)show(idx+1)},s*1000)}};
+  if(d.event==='onError'){next(1.5);return}
+  if(d.event==='onStateChange'&&d.info===0){next(.6);return}
+  const inf=d.info&&typeof d.info==='object'?d.info:null;if(!inf)return;
+  if(inf.playerState===0){next(.6);return}
+  if(!yt.known&&inf.duration>0){yt.known=true;
+    const end=yt.c.en!=null?Math.min(yt.c.en,inf.duration):inf.duration,pos=typeof inf.currentTime==='number'&&inf.currentTime>0?inf.currentTime:yt.c.st,left=Math.max(1,end-pos);
+    curDur=Math.max(1,end-yt.c.st);setBar(curDur,Math.max(0,pos-yt.c.st));
+    // Sicherheitsnetz, falls das Ende-Signal ausbleibt (Pufferpausen eingerechnet)
+    if(curKey===key&&playing&&screenOn()){clearTimeout(timer);timer=setTimeout(()=>{if(curKey===key)show(idx+1)},(left+20)*1000)}}
+});
 // Daten haben sich geändert: aktuelle Folie ohne Neustart auffrischen (nicht bei Clips und Videos, die würden von vorne beginnen)
 function refreshCurrent(){
   if(!S||!screenOn())return;
   const L=buildList(),k=L.findIndex(x=>itemKey(x)===curKey);
   if(k<0){if(!curKey||!LIST.length)show(0,true);return}
   LIST=L;idx=k;const it=L[k];
-  if(it.kind==='clip'||it.kind==='video'){const b=st.querySelector('.bugr');if(b)b.innerHTML=liveBug()+(S.set.clock?clockHtml():'');renderFlow();return}
-  const el=(Date.now()-t0)/1000;st.classList.remove('fx');st.innerHTML=slideHtml(it,idx)+pbar(curDur,el);fitTexts();renderFlow();
+  if(!layer||!layer.isConnected)return;
+  if(it.kind==='clip'||it.kind==='video'){const b=layer.querySelector('.bugr');if(b)b.innerHTML=liveBug()+(S.set.clock?clockHtml():'');renderFlow();return}
+  if(st.querySelector('.tr'))return;
+  const el=(Date.now()-t0)/1000;st.classList.remove('fx','tx');layer.classList.remove('nw');layer.innerHTML=slideHtml(it,idx)+pbar(curDur,el);fitTexts();renderFlow();
 }
 // Lange Wörter (z. B. UNTERSTÜTZUNG.) dürfen nicht über ihren Bereich hinausragen: Schrift so weit verkleinern, bis es passt
 function fitTexts(){st.querySelectorAll('.spl h1,.inf h1,.lt h3,.opn').forEach(h=>{h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while((h.scrollWidth>h.clientWidth+2)&&f>30&&n++<40){f-=4;h.style.fontSize=f+'px'}})}
@@ -653,8 +752,8 @@ function renderSettings(){
   $('#s-dur').innerHTML=[6,8,10,12,15,20,30].map(v=>`<option value="${v}"${+S.set.dur===v?' selected':''}>${v} Sekunden</option>`).join('');
   $('#s-every').innerHTML=[[1,'nach jeder Folie'],[2,'nach jeder 2. Folie'],[3,'nach jeder 3. Folie'],[4,'nach jeder 4. Folie'],[0,'nie (nur Leiste und Partnerwand)']].map(([v,l])=>`<option value="${v}"${+S.set.every===v?' selected':''}>${l}</option>`).join('');
   $('#s-rail').checked=!!S.set.rail;$('#s-clock').checked=!!S.set.clock;
-  const L=buildList(),sec=Math.round(L.reduce((a,it)=>a+(itemDur(it)||60),0));
-  $('#s-sum').textContent=`Ein kompletter Durchlauf hat ${L.length} Folien und dauert etwa ${Math.floor(sec/60)} Min ${sec%60} s. ${L.filter(x=>x.kind==='sponsor').length} davon sind Sponsor-Folien.`;
+  const L=buildList(),unk=L.some(it=>!itemDur(it)),sec=Math.round(L.reduce((a,it)=>a+(itemDur(it)||90),0));
+  $('#s-sum').textContent=`Ein kompletter Durchlauf hat ${L.length} Folien und dauert etwa ${Math.floor(sec/60)} Min ${sec%60} s${unk?' (Videos ohne Endzeit laufen so lange, wie sie sind)':''}. ${L.filter(x=>x.kind==='sponsor').length} davon sind Sponsor-Folien.`;
 }
 function slideSummary(s){
   const skip=s.on&&!usable(s)?' · wird nicht gezeigt':'';
@@ -662,7 +761,7 @@ function slideSummary(s){
   if(s.type==='plan')return 'letzte 2 Ergebnisse und nächste 5 Spiele';
   if(s.type==='result'){const g=lastGame();return g?`${dShort(g.date)} gegen ${g.opp}${eff(g).src==='sm'?' · aus der Shot Map':''}`:'noch kein Ergebnis'+skip}
   if(s.type==='wall')return `${activeSponsors().length} Sponsoren auf ${Math.max(1,Math.ceil(activeSponsors().length/12))} Seiten`;
-  if(s.type==='clip'){if(!ytId(s.url))return 'noch kein gültiger YouTube-Link'+skip;const d=mediaDur(s);return `${d?d+' s':'Länge fehlt'} · ${s.url}`}
+  if(s.type==='clip'){if(!ytId(s.url))return 'noch kein gültiger YouTube-Link'+skip;const d=mediaDur(s);return `${d?'Ausschnitt '+d+' s':'ganzes Video'} · ${s.url}`}
   if(s.type==='video'){if(!s.src)return 'noch kein Video hochgeladen'+skip;const d=mediaDur(s);return d?d+' s':'läuft bis zum Ende'}
   if(s.type==='image')return s.img?'Bild hochgeladen':'noch kein Bild'+skip;
   if(s.type==='info')return (s.text?s.text.slice(0,60):'')+skip;
@@ -670,8 +769,8 @@ function slideSummary(s){
 }
 function slideEditor(s){
   const f=(k,l,t='text',ph='')=>`<label class="fld"><span>${l}</span><input type="${t}" id="e-${k}-${s.id}" data-ef="${k}" value="${esc(s[k]==null?'':s[k])}" placeholder="${esc(ph)}"></label>`;
-  const cutF=`<div class="two">${f('start','Start (m:ss)','text','0:00')}${f('end','Ende (m:ss)','text','leer = bis zum Ende')}</div>`;
-  if(s.type==='clip')return `<div class="ed">${f('url','YouTube-Link','url','https://www.youtube.com/watch?v=…')}${f('title','Titel (groß, wird nach 8 s ausgeblendet)')}${f('sub','Zusatzzeile','text','z. B. Auswärtssieg 5:0 · 08.11.')}${cutF}${f('secs','Länge in Sekunden, wenn kein Ende eingetragen ist','number','60')}<span class="sub" style="margin:0">Der Clip läuft ohne Ton. Der Link kann ein normales Video, ein Short oder ein Link mit Startzeit (…&t=72) sein.</span></div>`;
+  const cutF=`<div class="two">${f('start','Start (m:ss)','text','0:00')}${f('end','Ende (m:ss)','text','leer = ganzes Video')}</div>`;
+  if(s.type==='clip')return `<div class="ed">${f('url','YouTube-Link','url','https://www.youtube.com/watch?v=…')}${f('title','Titel (groß, wird nach 8 s ausgeblendet)')}${f('sub','Zusatzzeile','text','z. B. Auswärtssieg 5:0 · 08.11.')}${cutF}<span class="sub" style="margin:0">Das Video läuft immer ganz bis zum Ende (oder bis zur eingetragenen Endzeit), erst dann kommt die nächste Folie. Ohne Ton. Der Link kann ein normales Video, ein Short oder ein Link mit Startzeit (…&t=72) sein.</span></div>`;
   if(s.type==='video')return `<div class="ed"><div class="row"><label class="btn sm file">${s.src?'Anderes Video wählen':'Video wählen (MP4)'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-evid="${s.id}"></label>${s.src?`<button class="btn sm danger" data-act="vidrm" data-id="${s.id}">Video entfernen</button>`:''}</div><div class="prog" id="vp-${s.id}" hidden><i></i></div>${f('title','Titel (groß, wird nach 8 s ausgeblendet)')}${f('sub','Zusatzzeile')}${cutF}<span class="sub" style="margin:0">Für interne Videos, die nicht auf YouTube sollen. Höchstens 50 MB, am besten MP4. Läuft ohne Ton und ohne Ende-Angabe bis zum Schluss.</span></div>`;
   if(s.type==='image')return `<div class="ed">${f('title','Name (nur für dich)')}<div class="row"><label class="btn sm file">${s.img?'Anderes Bild wählen':'Bild wählen'}<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:''}</div><span class="sub" style="margin:0">Plakat, Flyer oder ein fertiges Bild aus der Instagram-App. Wird ganz gezeigt, Hoch- oder Querformat.</span></div>`;
   if(s.type==='info')return `<div class="ed">${f('title','Überschrift')}<label class="fld"><span>Text</span><textarea id="e-text-${s.id}" data-ef="text">${esc(s.text||'')}</textarea></label><div class="row"><label class="btn sm file">Bild wählen<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:'<span class="sub" style="margin:0">ohne Bild: gelbe Streifen</span>'}</div></div>`;
@@ -827,7 +926,7 @@ function wakeUi(){document.body.classList.add('active');clearTimeout(idleT);idle
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='f8ff0263a9';
+const BUILD='60ee3cbcf6';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
