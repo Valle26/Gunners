@@ -80,5 +80,15 @@ do $$ begin
   end if;
 end $$;
 
+-- 5b. Medien liest die Aufstellung der Kampfmannschaft aus der Kabinen-App (Spieler und Spiele)
+do $$ begin
+  if to_regclass('public.kb_docs') is not null then
+    execute 'drop policy if exists md_kb_read on public.kb_docs';
+    execute $p$create policy md_kb_read on public.kb_docs for select to authenticated
+             using (team = 'km' and (key like 'player:%' or key like 'game:%') and public.g_app('medien') is not null)$p$;
+    begin execute 'alter publication supabase_realtime add table public.kb_docs'; exception when duplicate_object then null; end;
+  end if;
+end $$;
+
 -- 6. Kontrolle
 select coalesce(name, email) as person, status, is_admin as admin, medien from public.g_access order by created_at;
