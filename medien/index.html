@@ -291,6 +291,32 @@ textarea{min-height:70px;resize:vertical}
 @keyframes kb2{from{transform:scale(1.05)}to{transform:scale(1)}}
 .st .infimg{transform-origin:70% 40%}
 @media (prefers-reduced-motion:reduce){.st .tr{display:none}.st .ly.nw{animation:none}.st.fx *,.st.fx *::after,.st .infimg,.st .pst .bg,.st .pst img{animation:none!important}}
+
+/* ---------- Partnerwand (4 bis 8 pro Seite) ---------- */
+.st .wall{gap:28px}
+.st .wall .t{padding:34px 48px}
+.st .wall .t img{max-height:200px;max-width:92%}
+/* ---------- Aufstellung ---------- */
+.st .lu{position:absolute;left:64px;right:64px;top:300px;display:flex;gap:40px;justify-content:center;align-items:flex-start}
+.st .lu .lb{display:flex;flex-direction:column;gap:12px;align-items:center}
+.st .lu .lb:last-child{padding-left:40px;border-left:2px solid #2a2b30}
+.st .lu .lh{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.18em;color:var(--y);line-height:1;height:22px}
+.st .lu .rw{display:flex;gap:12px;justify-content:center;min-height:calc(var(--cw) * 1.65)}
+.st .pc{width:var(--cw);background:#16171a;border-radius:10px;overflow:hidden;border:1px solid #2a2b30;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.st .pc .ph{position:relative;aspect-ratio:4/5;background:#202126;display:grid;place-items:center}
+.st .pc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.st .pc .ini{font-family:var(--display);font-weight:800;font-size:calc(var(--cw) * .3);color:#55565e}
+.st .pc .ps{position:absolute;left:6px;top:6px;background:rgba(10,11,13,.85);color:var(--y);font-family:var(--display);font-weight:700;font-size:calc(var(--cw) * .1);line-height:1;padding:4px 7px;border-radius:5px;letter-spacing:.06em}
+.st .pc .cap{position:absolute;right:6px;top:6px;width:calc(var(--cw) * .18);height:calc(var(--cw) * .18);border-radius:50%;background:var(--y);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:calc(var(--cw) * .12);line-height:1}
+.st .pc .pn{display:flex;align-items:center;gap:calc(var(--cw) * .07);padding:0 calc(var(--cw) * .06);border-top:3px solid var(--y);height:calc(var(--cw) * .4)}
+.st .pc .pn>div{min-width:0;flex:1}
+.st .pc .pn b{flex:none;font-family:var(--display);font-weight:800;color:var(--y);font-size:calc(var(--cw) * .22);line-height:.9}
+.st .pc .ln{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:calc(var(--cw) * .15);line-height:1.05;white-space:nowrap;overflow:hidden}
+.st .pc .fn{color:#b5b3ab;font-size:calc(var(--cw) * .095);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .pc.em{opacity:.3;box-shadow:none}
+.st.fx .pc.in{animation:flip .7s cubic-bezier(.2,.8,.25,1.05) both;animation-delay:calc(var(--d,.2s) + var(--t0,0s))}
+/* Video: Logo rechts oben neben Uhr und Spielstand, links oben bleibt frei */
+.st .bugr .bl{height:64px;margin-left:6px}
 /* ---------- Live ---------- */
 .st .hdr .live,.st .bugr .live{display:flex;align-items:center;gap:12px;background:#d71f26;color:#fff;font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.06em;padding:6px 18px 4px;margin-left:auto;margin-right:10px;border-radius:4px;white-space:nowrap}
 .st .bugr .live{margin:0}
@@ -365,10 +391,10 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
     <div class="grid">
       <div class="card">
         <h3>Ablauf und Taktung</h3>
-        <p class="sub">Wie lange jede Folie steht und wie oft Sponsoren kommen. Clips und Videos laufen so lange, wie bei ihnen eingestellt.</p>
+        <p class="sub">Wie lange jede Folie steht und wie oft die Partnerwand kommt (4 bis 8 Sponsoren pro Seite, jedes Mal die nächste Seite). Clips und Videos laufen so lange, wie bei ihnen eingestellt.</p>
         <div class="two">
           <label class="fld"><span>Dauer pro Folie</span><select id="s-dur"></select></label>
-          <label class="fld"><span>Sponsor-Folie einschieben</span><select id="s-every"></select></label>
+          <label class="fld"><span>Partnerwand einschieben</span><select id="s-every"></select></label>
         </div>
         <div class="row" style="margin-top:12px;gap:18px">
           <label class="chk"><input type="checkbox" id="s-rail">Sponsorleiste unten</label>
@@ -378,18 +404,18 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
       </div>
       <div class="card">
         <h3>Folien</h3>
-        <p class="sub">Reihenfolge mit den Pfeilen ändern. Sponsor-Folien werden automatisch dazwischen eingeschoben. Folien ohne Inhalt (z. B. Clip ohne Link) werden am Bildschirm übersprungen.</p>
+        <p class="sub">Reihenfolge mit den Pfeilen ändern. Die Partnerwand wird automatisch dazwischen eingeschoben. Folien ohne Inhalt (z. B. Clip ohne Link) werden am Bildschirm übersprungen.</p>
         <div class="sl" id="slides"></div>
         <div class="row" style="margin-top:12px">
           <select id="add-type" aria-label="Neue Folie" style="width:auto;flex:1;min-width:180px">
-            <option value="clip">YouTube-Clip</option><option value="video">Eigenes Video (Datei)</option><option value="image">Plakat / Bild</option><option value="info">Ankündigung</option><option value="next">Nächstes Spiel</option><option value="plan">Spielplan</option><option value="result">Letztes Ergebnis</option><option value="wall">Partnerwand</option>
+            <option value="clip">YouTube-Clip</option><option value="video">Eigenes Video (Datei)</option><option value="image">Plakat / Bild</option><option value="info">Ankündigung</option><option value="next">Nächstes Spiel</option><option value="lineup">Aufstellung</option><option value="plan">Spielplan</option><option value="result">Letztes Ergebnis</option>
           </select>
           <button class="btn y" id="add-slide">+ Folie hinzufügen</button>
         </div>
       </div>
       <div class="card">
         <h3>Sponsoren <span id="sp-count" style="color:var(--mu);font-weight:600"></span></h3>
-        <p class="sub">Stufe bestimmt, wie oft ein Sponsor kommt: Hauptsponsor 3×, Premium 2×, Partner 1× pro Durchlauf. Ausgeschaltete Sponsoren werden nirgends gezeigt.</p>
+        <p class="sub">Sponsoren erscheinen auf der Partnerwand. Die Stufe bestimmt, wie oft: Hauptsponsor 3×, Premium 2×, Partner 1× pro Durchlauf. Ausgeschaltete Sponsoren werden nirgends gezeigt.</p>
         <div class="row" style="margin-bottom:10px"><input type="text" id="sp-q" placeholder="Sponsor suchen" aria-label="Sponsor suchen" style="flex:1;min-width:160px"></div>
         <div class="spl-list" id="sponsors"></div>
         <div class="row" style="margin-top:12px">
@@ -425,16 +451,16 @@ const CFG={url:'https://zxjdzvdrcrwjumprayeo.supabase.co',key:'sb_publishable_Ab
 const HOME='../',ROW='main',BUCKET='medien',CACHE='gunners-medien-cache';
 const PUB='/storage/v1/object/public/'+BUCKET+'/';
 const TIER={haupt:{n:'Hauptsponsor',w:3,lab:'HAUPTSPONSOR'},premium:{n:'Premium',w:2,lab:'PREMIUM-PARTNER'},partner:{n:'Partner',w:1,lab:'PARTNER DER GUNNERS'}};
-const TYPES={next:'Nächstes Spiel',plan:'Spielplan',result:'Letztes Ergebnis',wall:'Partnerwand',clip:'YouTube-Clip',video:'Eigenes Video',image:'Plakat / Bild',info:'Ankündigung'};
+const TYPES={next:'Nächstes Spiel',lineup:'Aufstellung',plan:'Spielplan',result:'Letztes Ergebnis',wall:'Partnerwand',clip:'YouTube-Clip',video:'Eigenes Video',image:'Plakat / Bild',info:'Ankündigung'};
 const WD=['SO','MO','DI','MI','DO','FR','SA'],WDL=['SONNTAG','MONTAG','DIENSTAG','MITTWOCH','DONNERSTAG','FREITAG','SAMSTAG'];
 
 /* ---------- Ausgangsstand ---------- */
 const SPONS0=[["askoe","ASKÖ"],["autohaus-zirl","Autohaus Zirl"],["bachmann-maschinentechnik","Bachmann Maschinentechnik"],["bioline","Bioline"],["bu-sch-athletik","BU:SCH Athletik"],["dr-a-text-training","Dr. A. Text & Training"],["druckwerkstatt-klaus-egger","Druckwerkstatt Klaus Egger"],["elektrotechnik-haider","Elektrotechnik Haider"],["erdbau-spiegl","Erdbau Spiegl"],["expert-group-car-expert","expert-group car-expert"],["falko-krismayr","Falko Krismayr"],["fiegl-spielberger","fiegl + spielberger"],["haider-installationstechnik","Haider Installationstechnik"],["hauser-roman-kfz","Hauser Roman KFZ"],["infina-hirschmann","INFINA Hirschmann"],["jaegert","Jägert"],["laner","Laner"],["mk-express","mk express"],["plattner-co","Plattner & Co"],["porr","PORR"],["raiffeisen","Raiffeisen"],["seelos-fenster-tueren","Seelos Fenster-Türen"],["sicher-haid","Sicher Haid"],["spirit-of-hockey","Spirit of Hockey"],["tanzer-paletten","Tanzer Paletten"],["tierambulatorium-zirl","Tierambulatorium Zirl"],["tiroler-tageszeitung","Tiroler Tageszeitung"],["tiwag","TIWAG"],["tyrolpv","tyrolPV"],["vermessung-buero-kofler","Vermessung Büro Kofler"],["wuerth-hochenburger","Würth-Hochenburger"]];
 const GAMES0=[['2026-11-08','17:30','A','Kufstein Dragons','HCK',5,0],['2026-11-27','19:30','A','Silz Bulls','SVS',3,7],['2026-12-04','20:00','H','EC Götzens','ECG'],['2026-12-07','20:00','H','EC Ehrwald','ECE'],['2026-12-12','17:15','A','EHC Kundl','KUN'],['2026-12-18','20:00','H','Kufstein Dragons','HCK'],['2026-12-20','20:00','H','WSG Wattens','ECW'],['2026-12-26','18:45','A','WSG Wattens','ECW'],['2027-01-02','17:30','H','Silz Bulls','SVS'],['2027-01-05','20:00','A','EC Ehrwald','ECE'],['2027-01-09','','A','EC Götzens','ECG'],['2027-01-15','20:00','H','EHC Kundl','KUN']];
 function seed(){
-  return {v:1,set:{dur:10,every:2,rail:true,clock:true},
+  return {v:2,set:{dur:10,every:2,rail:true,clock:true},
     sponsors:SPONS0.map(([k,name])=>({id:k,name,tier:'partner',on:true,logo:'logos/'+k+'.jpg'})),
-    slides:[{id:uid(),type:'next',on:true},{id:uid(),type:'plan',on:true},{id:uid(),type:'wall',on:true},{id:uid(),type:'result',on:true},
+    slides:[{id:uid(),type:'next',on:true},{id:'lineup',type:'lineup',on:true},{id:uid(),type:'plan',on:true},{id:uid(),type:'result',on:true},
       {id:uid(),type:'clip',on:true,title:'Highlights',sub:'',url:'',start:'',end:'',secs:60},
       {id:uid(),type:'info',on:false,title:'Eure Ankündigung',text:'Diese Folie beschriftest du in der Verwaltung, z. B. für Kantine, Tickets oder Termine. Einschalten nicht vergessen.',img:''}],
     games:GAMES0.map(([date,time,ha,opp,abbr,gf,ga])=>({id:uid(),date,time,ha,opp,abbr,gf:gf==null?'':gf,ga:ga==null?'':ga}))};
@@ -443,6 +469,8 @@ function normalize(s){
   s=s&&typeof s==='object'?s:{};
   s.v=s.v||1;s.set=Object.assign({dur:10,every:2,rail:true,clock:true},s.set||{});
   ['sponsors','slides','games'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
+  // Version 2: Sponsoren nur noch über die Partnerwand (wird automatisch eingeschoben), neue Folie Aufstellung
+  if(s.v<2){s.slides=s.slides.filter(x=>x.type!=='wall');if(!s.slides.some(x=>x.type==='lineup')){const i=s.slides.findIndex(x=>x.type==='next');s.slides.splice(i<0?0:i+1,0,{id:'lineup',type:'lineup',on:true})}if(!+s.set.every)s.set.every=2;s.v=2}
   s.sponsors.forEach(x=>{if(!TIER[x.tier])x.tier='partner'});
   s.games.forEach(g=>{if(g.gf==null)g.gf='';if(g.ga==null)g.ga=''});
   return s;
@@ -507,6 +535,26 @@ function liveNow(){
   return {m,g,gf:s.gf,ga:s.ga,home:us==='H',opp:g?g.opp:smOpp(m),abbr:g&&g.abbr||'',period:m.period};
 }
 
+/* Aufstellung aus der Kabinen-App (Kampfmannschaft): nur Linien, Verteidigerpaare und Torhüter */
+let KB={players:{},games:[]};
+async function loadKB(){
+  try{const [a,b]=await Promise.all([sb.from('kb_docs').select('key,data').eq('team','km').like('key','player:%'),sb.from('kb_docs').select('key,data').eq('team','km').like('key','game:%')]);
+    if(a.error||b.error)return false;const P={};(a.data||[]).forEach(r=>{if(r.data)P[r.data.id||r.key.slice(7)]=r.data});
+    KB={players:P,games:(b.data||[]).map(r=>r.data).filter(g=>g&&!g.example)};return true}catch(e){return false}
+}
+const kbP=id=>id&&KB.players[id]||null;
+const lineupHas=g=>(g.lines||[]).some(l=>l&&(l.lw||l.c||l.rw))||(g.pairs||[]).some(p=>p&&(p.ld||p.rd))||!!g.g1;
+function lineupGame(){
+  const L=liveNow(),n=nextGame(),date=L?today():n&&n.date,opp=L?L.opp:n&&n.opp;if(!date)return null;
+  const c=(KB.games||[]).filter(g=>g.date===date&&lineupHas(g));if(c.length<2)return c[0]||null;
+  const W=words(opp);return c.find(g=>words(g.opp).some(w=>W.includes(w)))||c[0];
+}
+// Captain und Assistenten wie in der Kabinen-App (ohne eigene Auswahl gilt der Standard)
+const LEAD0=[['Kranebitter','Luca'],['Wenter','Thomas'],['Steiner','Jonas']];
+function leadOf(g){if(g&&g.cap!==undefined)return {c:g.cap||null,a:[(g.alt||[])[0]||null,(g.alt||[])[1]||null]};
+  const f=(l,v)=>{const p=Object.values(KB.players).find(p=>String(p.last||'').trim().toLowerCase()===l.toLowerCase()&&String(p.first||'').trim().toLowerCase()===v.toLowerCase());return p?p.id:null};
+  const [c,a1,a2]=LEAD0.map(([l,v])=>f(l,v));return {c,a:[a1,a2]}}
+
 /* YouTube */
 function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);if(m)return m[1];return /^[A-Za-z0-9_-]{11}$/.test(u)?u:''}
 const ytT=u=>{const m=String(u||'').match(/[?&](?:t|start)=(\d+)s?/);return m?+m[1]:0};
@@ -521,30 +569,35 @@ function usable(s){
   if(s.type==='video')return !!s.src;
   if(s.type==='image')return !!s.img;
   if(s.type==='info')return !!(s.title||s.text||s.img);
-  if(s.type==='wall')return activeSponsors().length>0;
+  if(s.type==='wall')return false;
+  if(s.type==='lineup')return !!lineupGame();
   if(s.type==='result')return !!lastGame();
   if(s.type==='plan')return S.games.some(g=>g.date);
   if(s.type==='next')return !!(nextGame()||liveNow());
   return false;
 }
-function buildList(){
-  const pages=Math.max(1,Math.ceil(activeSponsors().length/12));
-  const tpl=S.slides.filter(usable).map(s=>s.type==='wall'?{kind:'wall',slide:s,pages}:{kind:s.type,slide:s});
-  const round=c=>tpl.map(t=>t.kind==='wall'?Object.assign({},t,{page:c%pages}):t);
-  const content=round(0);
-  const sp=activeSponsors(),q=[];
+// Partnerwand: Sponsoren auf Seiten mit 4 bis 8 Logos verteilt. Hauptsponsoren kommen 3×, Premium 2×, Partner 1× pro Durchlauf vor (nie doppelt auf einer Seite).
+function wallPages(){
+  const sp=activeSponsors(),q=[];if(!sp.length)return [];
   [0,1,2].forEach(r=>sp.forEach(s=>{if(TIER[s.tier].w>r)q.push(s)}));
-  const N=+S.set.every;
-  if(!content.length)return q.map((s,i)=>({kind:'sponsor',sp:s,n:i,of:q.length}));
-  if(!N||!q.length)return content;
-  const slots=Math.max(1,Math.floor(content.length/N)),cycles=Math.max(1,Math.ceil(q.length/slots)),out=[];let qi=0;
-  const cyc=Math.max(cycles,tpl.some(t=>t.kind==='wall')?pages:1);
-  for(let c=0;c<cyc;c++)round(c).forEach((it,i)=>{out.push(it);if((i+1)%N===0&&qi<q.length){out.push({kind:'sponsor',sp:q[qi],n:qi,of:q.length});qi++}});
-  while(qi<q.length){out.push({kind:'sponsor',sp:q[qi],n:qi,of:q.length});qi++}
+  const n=Math.max(1,Math.ceil(q.length/8)),size=Math.ceil(q.length/n),pages=Array.from({length:n},()=>[]);
+  let p=0;q.forEach(s=>{for(let k=0;k<n;k++){const pg=pages[(p+k)%n];if(pg.length<size&&!pg.includes(s)){pg.push(s);if(pg.length>=size)p=(p+k+1)%n;return}}
+    const pg=pages.find(x=>!x.includes(s));if(pg)pg.push(s)});
+  return pages.filter(x=>x.length);
+}
+function buildList(){
+  const content=S.slides.filter(usable).map(s=>({kind:s.type,slide:s})),pages=wallPages(),N=Math.max(1,+S.set.every||2);
+  const wall=i=>({kind:'wall',page:i,pages:pages.length,sp:pages[i]});
+  if(!pages.length)return content;
+  if(!content.length)return pages.map((_,i)=>wall(i));
+  // Nach jeder N. Folie kommt die nächste Seite der Partnerwand; der Ablauf wiederholt sich, bis jede Seite einmal dran war
+  const out=[];let w=0;const cyc=Math.max(1,Math.ceil(pages.length/Math.max(1,Math.floor(content.length/N))));
+  for(let c=0;c<cyc;c++)content.forEach((it,i)=>{out.push(it);if((i+1)%N===0&&w<pages.length)out.push(wall(w++))});
+  while(w<pages.length)out.push(wall(w++));
   return out;
 }
-const itemKey=it=>it.kind==='sponsor'?'sp:'+it.sp.id+':'+it.n:it.kind==='wall'?'wall:'+it.page:it.kind+':'+it.slide.id;
-const label=it=>it.kind==='sponsor'?it.sp.name:it.kind==='wall'?`Partnerwand ${it.page+1}/${it.pages}`:(it.kind==='clip'||it.kind==='video'||it.kind==='image'||it.kind==='info')?(it.slide.title||TYPES[it.kind]):it.kind==='next'&&liveNow()?'Live-Spielstand':TYPES[it.kind];
+const itemKey=it=>it.kind==='wall'?'wall:'+it.page+':'+it.sp.map(s=>s.id).join(','):it.kind+':'+it.slide.id;
+const label=it=>it.kind==='wall'?`Partnerwand ${it.page+1}/${it.pages}`:(it.kind==='clip'||it.kind==='video'||it.kind==='image'||it.kind==='info')?(it.slide.title||TYPES[it.kind]):it.kind==='next'&&liveNow()?'Live-Spielstand':TYPES[it.kind];
 const itemDur=it=>(it.kind==='clip'||it.kind==='video')?mediaDur(it.slide):+S.set.dur;
 
 /* ---------- Folien zeichnen ---------- */
@@ -564,15 +617,12 @@ function board(home,opp,abbr,h,a,badge,meta){
   const L=`<div class="tm2 in"><img src="badge.png" alt="EC Zirl"><b>Gunners</b></div>`,R=`<div class="tm2 in" style="--d:.4s">${(()=>{const u=oppLogo(opp);return u?`<div class="c lg"><img src="${esc(u)}" alt=""></div>`:`<div class="c">${circ(abbr,opp)}</div>`})()}<b>${esc(opp)}</b></div>`;
   return `<div class="sb">${home?L:R}<div class="sc in" style="--d:.3s">${badge}<div class="n" style="margin-top:20px"><span class="${home?'us':''}">${esc(h)}</span><i>:</i><span class="${home?'':'us'}">${esc(a)}</span></div><div class="m">${meta}</div></div>${home?R:L}</div>`;
 }
+const sgH=()=>(S.set.rail?960:1040)-300-34*2;
 function slideHtml(it,i){
   const tex='<div class="tex"></div>';
-  if(it.kind==='sponsor'){const s=it.sp,t=TIER[s.tier];
-    return tex+`<div class="pan"></div><div class="pan2"></div>${hdr('UNSERE PARTNER','dkr')}
-    <div class="spl in"><span class="lab">${t.lab}</span><h1>DANKE<br>FÜR EURE<br><em>UNTERSTÜTZUNG.</em></h1><p>Ohne unsere Partner gäbe es kein Eishockey in Zirl.</p></div>
-    <div class="bigl in" style="--d:.4s">${lgImg(s)}</div><div class="cnt">PARTNER ${it.n+1} / ${it.of}</div>`}
-  if(it.kind==='wall'){const sp=activeSponsors().slice(it.page*12,it.page*12+12);
+  if(it.kind==='wall'){const sp=it.sp,n=sp.length,cols=n<=4?2:n<=6?3:4;
     return tex+hdr('UNSERE PARTNER')+`<div class="hd in"><div><div class="k">DANKE FÜR EURE UNTERSTÜTZUNG</div><h2>Partner der Gunners</h2></div>${it.pages>1?`<div class="pg"><b>${it.page+1}</b> / ${it.pages}</div>`:''}</div>
-    <div class="wall">${sp.map((s,k)=>`<div class="t in" style="--d:${(.2+k*.05).toFixed(2)}s">${s.tier!=='partner'?`<span class="tier">${TIER[s.tier].n.toUpperCase()}</span>`:''}${lgImg(s)}</div>`).join('')}</div>`}
+    <div class="wall" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${Math.ceil(n/cols)},1fr)">${sp.map((s,k)=>`<div class="t in" style="--d:${(.2+k*.08).toFixed(2)}s">${s.tier!=='partner'?`<span class="tier">${TIER[s.tier].n.toUpperCase()}</span>`:''}${lgImg(s)}</div>`).join('')}</div>`}
   if(it.kind==='next'){
     const L=liveNow();
     if(L){const h=L.home?L.gf:L.ga,a=L.home?L.ga:L.gf;
@@ -585,6 +635,17 @@ function slideHtml(it,i){
     <div class="info in"><div class="box"><small>${WDL[dObj(g.date).getDay()]}</small><b>${dShort(g.date)}</b></div><div class="box"><small>BULLY</small><b>${esc(g.time||'offen')}</b></div><div class="box y"><small>${days>1?'NOCH':'SPIEL'}</small><b>${cd}</b></div></div>
     <div class="gl in"><img src="badge.png" alt="EC Zirl"></div><div class="vs in" style="--d:.4s">VS</div>${oppBall(g.opp,g.abbr,'op','.5s')}<div class="opn in" style="--d:.55s">${esc(g.opp)}</div>
     <div class="hs in" style="--d:.35s"><small>${g.ha==='H'?'EISARENA ZIRL':'AUSWÄRTS'}</small>${g.ha==='H'?'HEIMSPIEL':'AUSWÄRTS'}</div>`+rail(i)}
+  if(it.kind==='lineup'){const g=lineupGame(),sg=S.games.find(x=>x.date===g.date)||null,LD=leadOf(g);
+    const nB=Math.min(4,Math.max(1,...[...(g.lines||[]).map((l,k)=>l&&(l.lw||l.c||l.rw)?k+1:0),...(g.pairs||[]).map((p,k)=>p&&(p.ld||p.rd)?k+1:0)]));
+    const cw=Math.floor(Math.min(172,(1792-64*nB-90)/(3*nB+1),(sgH()-40)/2/1.66));
+    let d=.25;const card=(id,pos)=>{const p=kbP(id);d+=.05;const cr=p?(LD.c===p.id?'C':LD.a.includes(p.id)?'A':''):'';
+      if(!p)return `<div class="pc em in" style="--d:${d.toFixed(2)}s"><div class="ph"><span class="ps">${pos}</span></div><div class="pn"></div></div>`;
+      return `<div class="pc in" style="--d:${d.toFixed(2)}s"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span class="ini">${esc(((p.first||'')[0]||'')+((p.last||'')[0]||''))}</span>`}<span class="ps">${pos}</span>${cr?`<span class="cap">${cr}</span>`:''}</div><div class="pn">${p.num?`<b>${esc(p.num)}</b>`:''}<div><div class="ln">${esc(p.last||'')}</div><div class="fn">${esc(p.first||'')}</div></div></div></div>`};
+    const blocks=[];for(let k=0;k<nB;k++){const l=(g.lines||[])[k]||{},pr=(g.pairs||[])[k]||{};
+      blocks.push(`<div class="lb"><div class="lh">${k+1}. LINIE</div><div class="rw">${card(l.lw,'LW')}${card(l.c,'C')}${card(l.rw,'RW')}</div><div class="rw">${pr.ld||pr.rd?card(pr.ld,'LD')+card(pr.rd,'RD'):''}</div></div>`)}
+    const opp=sg?sg.opp:g.opp,home=sg?sg.ha==='H':g.home!==false;
+    return tex+hdr('AUFSTELLUNG')+`<div class="hd in"><div><div class="k">${WD[dObj(g.date).getDay()]} ${dShort(g.date)}${sg&&sg.time?' · '+esc(sg.time)+' UHR':''} · ${home?'HEIMSPIEL':'AUSWÄRTS'}</div><h2>Gunners vs ${esc(opp||'Gegner')}</h2></div></div>
+    <div class="lu${S.set.rail?' rl':''}" style="--cw:${cw}px">${blocks.join('')}<div class="lb"><div class="lh">TOR</div><div class="rw">${card(g.g1,'G')}</div><div class="rw">${g.g2?card(g.g2,'G'):''}</div></div></div>`+rail(i)}
   if(it.kind==='plan'){const all=sortedGames(),past=all.filter(played).slice(-2),fut=all.filter(g=>!played(g)&&g.date>=today()).slice(0,5),rows=past.concat(fut),nx=fut[0];
     return tex+hdr('SPIELPLAN')+`<div class="hd in"><div><div class="k">KAMPFMANNSCHAFT</div><h2>Spielplan</h2></div></div><div class="tbl">${rows.map((g,k)=>{
       const e=eff(g),pl=!!e&&!e.live,hs=e?(g.ha==='H'?[e.gf,e.ga]:[e.ga,e.gf]):['',''],r=pl?resOf(e.gf,e.ga):'',lg=oppLogo(g.opp);
@@ -597,7 +658,7 @@ function slideHtml(it,i){
       media=`<div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')"></div><iframe data-yt src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${c.st}${c.en!=null?'&end='+c.en:''}" allow="autoplay; encrypted-media" title="${esc(s.title||'Clip')}" tabindex="-1"></iframe>`}
     else media=`<video src="${esc(s.src)}${c.st||c.en!=null?`#t=${c.st}${c.en!=null?','+c.en:''}`:''}" autoplay muted playsinline preload="auto"></video>`;
     const lt=s.title||s.sub?`<div class="lt in hold" style="--d:.6s"><div class="a">${it.kind==='clip'?'CLIP':'VIDEO'}</div><div class="b"><h3>${esc(s.title||'')}</h3>${s.sub?`<small>${esc(s.sub)}</small>`:''}</div></div>`:'';
-    return `<div class="ytf">${media}</div><div class="bug"><img src="gunners.png" alt=""><b>EC GUNNERS ZIRL</b></div><div class="bugr">${liveBug()}${S.set.clock?clockHtml():''}</div>${lt}`}
+    return `<div class="ytf">${media}</div><div class="bugr">${liveBug()}${S.set.clock?clockHtml():''}<img class="bl" src="gunners.png" alt="EC Gunners Zirl"></div>${lt}`}
   if(it.kind==='image'){const s=it.slide;
     return `<div class="pst${S.set.rail?' rl':''}"><div class="bg" style="background-image:url('${esc(s.img)}')"></div><img class="in" src="${esc(s.img)}" alt="${esc(s.title||'')}"></div>`+rail(i)}
   if(it.kind==='info'){const s=it.slide;
@@ -679,16 +740,16 @@ function refreshCurrent(){
   if(k<0){if(!curKey||!LIST.length)show(0,true);return}
   LIST=L;idx=k;const it=L[k];
   if(!layer||!layer.isConnected)return;
-  if(it.kind==='clip'||it.kind==='video'){const b=layer.querySelector('.bugr');if(b)b.innerHTML=liveBug()+(S.set.clock?clockHtml():'');renderFlow();return}
+  if(it.kind==='clip'||it.kind==='video'){const b=layer.querySelector('.bugr');if(b)b.innerHTML=liveBug()+(S.set.clock?clockHtml():'')+'<img class="bl" src="gunners.png" alt="EC Gunners Zirl">';renderFlow();return}
   if(st.querySelector('.tr'))return;
   const el=(Date.now()-t0)/1000;st.classList.remove('fx','tx');layer.classList.remove('nw');layer.innerHTML=slideHtml(it,idx)+pbar(curDur,el);fitTexts();renderFlow();
 }
 // Lange Wörter (z. B. UNTERSTÜTZUNG.) dürfen nicht über ihren Bereich hinausragen: Schrift so weit verkleinern, bis es passt
-function fitTexts(){st.querySelectorAll('.spl h1,.inf h1,.lt h3,.opn').forEach(h=>{h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while((h.scrollWidth>h.clientWidth+2)&&f>30&&n++<40){f-=4;h.style.fontSize=f+'px'}})}
+function fitTexts(){st.querySelectorAll('.spl h1,.inf h1,.lt h3,.opn,.pc .ln').forEach(h=>{h.style.fontSize='';const sm=h.classList.contains('ln');let f=parseFloat(getComputedStyle(h).fontSize),n=0;while((h.scrollWidth>h.clientWidth+1)&&f>(sm?10:30)&&n++<40){f-=sm?1:4;h.style.fontSize=f+'px'}})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitTexts());
 function renderFlow(){
   if(KIOSK)return;const f=$('#flow');
-  f.innerHTML=LIST.map((it,k)=>`<button class="chip${it.kind==='sponsor'?' sp':''}${k===idx?' cur':''}" data-k="${k}"><i>${k+1}</i>${it.kind==='sponsor'&&logoSrc(it.sp)?`<img src="${esc(logoSrc(it.sp))}" alt="">`:''}${esc(label(it))}</button>`).join('');
+  f.innerHTML=LIST.map((it,k)=>`<button class="chip${it.kind==='wall'?' sp':''}${k===idx?' cur':''}" data-k="${k}"><i>${k+1}</i>${esc(label(it))}</button>`).join('');
   const c=f.querySelector('.cur');if(c)f.scrollTo({left:c.offsetLeft-f.clientWidth/2+c.clientWidth/2,behavior:'smooth'});
 }
 $('#flow').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)show(+b.dataset.k)});
@@ -709,7 +770,7 @@ async function push(){
   lastJ=j;if(stable(S)===j){pending=false;setSync('ok')}else saveT=setTimeout(push,700);
   saveCache();return true;
 }
-function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({S,SM:SM.filter(g=>g.date>=daysAgo(120)),IGL,IGP,at:Date.now()}))}catch(e){}}
+function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({S,SM:SM.filter(g=>g.date>=daysAgo(120)),IGL,IGP,KB,at:Date.now()}))}catch(e){}}
 const daysAgo=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 
 /* ---------- Laden ---------- */
@@ -730,16 +791,17 @@ async function refresh(){
   try{const s=await loadState();net(true);
     if(s&&!pending){const n=normalize(s);if(stable(n)!==stable(S)){S=n;changedRemote()}}
   }catch(e){net(false)}
-  if(await loadSM())refreshCurrent();
+  const a=await loadSM(),b=await loadKB();if(a||b)refreshCurrent();
   saveCache();
 }
 function changedRemote(){if(!$('#v-admin').hidden&&!KIOSK){const a=document.activeElement;if(!($('#v-admin').contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))renderAdmin()}refreshCurrent()}
-let chan=null,smT=null;
+let chan=null,smT=null,kbT=null;
 function subscribe(){
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('md-app')
     .on('postgres_changes',{event:'*',schema:'public',table:'md_state'},pl=>{const s=pl.new&&pl.new.state;if(!s||pending)return;const n=normalize(s);if(stable(n)===stable(S))return;S=n;saveCache();changedRemote()})
     .on('postgres_changes',{event:'*',schema:'public',table:'sm_games'},()=>{clearTimeout(smT);smT=setTimeout(async()=>{if(await loadSM()){saveCache();refreshCurrent();if(!$('#v-admin').hidden&&!KIOSK)renderGames()}},600)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'kb_docs',filter:'team=eq.km'},pl=>{const r=pl.new&&pl.new.key?pl.new:pl.old;if(!r||!/^(player|game):/.test(r.key||''))return;clearTimeout(kbT);kbT=setTimeout(async()=>{if(await loadKB()){saveCache();refreshCurrent();if(!$('#v-admin').hidden&&!KIOSK)renderSlides()}},800)})
     .on('postgres_changes',{event:'*',schema:'public',table:'g_access',filter:'user_id=eq.'+ME.id},pl=>{if(pl.eventType==='DELETE'||mapRole(pl.new)!==ROLE)location.reload()})
     .subscribe(s=>{if(s==='SUBSCRIBED')net(true);else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')net(false)});
 }
@@ -750,17 +812,17 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function changed(){save();renderAdmin()}
 function renderSettings(){
   $('#s-dur').innerHTML=[6,8,10,12,15,20,30].map(v=>`<option value="${v}"${+S.set.dur===v?' selected':''}>${v} Sekunden</option>`).join('');
-  $('#s-every').innerHTML=[[1,'nach jeder Folie'],[2,'nach jeder 2. Folie'],[3,'nach jeder 3. Folie'],[4,'nach jeder 4. Folie'],[0,'nie (nur Leiste und Partnerwand)']].map(([v,l])=>`<option value="${v}"${+S.set.every===v?' selected':''}>${l}</option>`).join('');
+  $('#s-every').innerHTML=[[1,'nach jeder Folie'],[2,'nach jeder 2. Folie'],[3,'nach jeder 3. Folie'],[4,'nach jeder 4. Folie']].map(([v,l])=>`<option value="${v}"${+S.set.every===v?' selected':''}>${l}</option>`).join('');
   $('#s-rail').checked=!!S.set.rail;$('#s-clock').checked=!!S.set.clock;
   const L=buildList(),unk=L.some(it=>!itemDur(it)),sec=Math.round(L.reduce((a,it)=>a+(itemDur(it)||90),0));
-  $('#s-sum').textContent=`Ein kompletter Durchlauf hat ${L.length} Folien und dauert etwa ${Math.floor(sec/60)} Min ${sec%60} s${unk?' (Videos ohne Endzeit laufen so lange, wie sie sind)':''}. ${L.filter(x=>x.kind==='sponsor').length} davon sind Sponsor-Folien.`;
+  $('#s-sum').textContent=`Ein kompletter Durchlauf hat ${L.length} Folien und dauert etwa ${Math.floor(sec/60)} Min ${sec%60} s${unk?' (Videos ohne Endzeit laufen so lange, wie sie sind)':''}. ${L.filter(x=>x.kind==='wall').length} davon sind Seiten der Partnerwand mit je ${(()=>{const p=wallPages().map(x=>x.length);return p.length?(Math.min(...p)===Math.max(...p)?p[0]:Math.min(...p)+'–'+Math.max(...p)):0})()} Sponsoren.`;
 }
 function slideSummary(s){
   const skip=s.on&&!usable(s)?' · wird nicht gezeigt':'';
   if(s.type==='next'){const L=liveNow();if(L)return 'gerade live: '+L.opp;const g=nextGame();return g?`${dShort(g.date)} ${g.time} · ${g.ha==='H'?'Heim':'Auswärts'} gegen ${g.opp}`:'kein Spiel geplant'+skip}
   if(s.type==='plan')return 'letzte 2 Ergebnisse und nächste 5 Spiele';
   if(s.type==='result'){const g=lastGame();return g?`${dShort(g.date)} gegen ${g.opp}${eff(g).src==='sm'?' · aus der Shot Map':''}`:'noch kein Ergebnis'+skip}
-  if(s.type==='wall')return `${activeSponsors().length} Sponsoren auf ${Math.max(1,Math.ceil(activeSponsors().length/12))} Seiten`;
+  if(s.type==='lineup'){const g=lineupGame();return g?`${dShort(g.date)} gegen ${g.opp||'Gegner'} · aus der Kabinen-App`:'erscheint, sobald in der Kabinen-App die Linien für das nächste Spiel stehen'}
   if(s.type==='clip'){if(!ytId(s.url))return 'noch kein gültiger YouTube-Link'+skip;const d=mediaDur(s);return `${d?'Ausschnitt '+d+' s':'ganzes Video'} · ${s.url}`}
   if(s.type==='video'){if(!s.src)return 'noch kein Video hochgeladen'+skip;const d=mediaDur(s);return d?d+' s':'läuft bis zum Ende'}
   if(s.type==='image')return s.img?'Bild hochgeladen':'noch kein Bild'+skip;
@@ -774,7 +836,7 @@ function slideEditor(s){
   if(s.type==='video')return `<div class="ed"><div class="row"><label class="btn sm file">${s.src?'Anderes Video wählen':'Video wählen (MP4)'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-evid="${s.id}"></label>${s.src?`<button class="btn sm danger" data-act="vidrm" data-id="${s.id}">Video entfernen</button>`:''}</div><div class="prog" id="vp-${s.id}" hidden><i></i></div>${f('title','Titel (groß, wird nach 8 s ausgeblendet)')}${f('sub','Zusatzzeile')}${cutF}<span class="sub" style="margin:0">Für interne Videos, die nicht auf YouTube sollen. Höchstens 50 MB, am besten MP4. Läuft ohne Ton und ohne Ende-Angabe bis zum Schluss.</span></div>`;
   if(s.type==='image')return `<div class="ed">${f('title','Name (nur für dich)')}<div class="row"><label class="btn sm file">${s.img?'Anderes Bild wählen':'Bild wählen'}<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:''}</div><span class="sub" style="margin:0">Plakat, Flyer oder ein fertiges Bild aus der Instagram-App. Wird ganz gezeigt, Hoch- oder Querformat.</span></div>`;
   if(s.type==='info')return `<div class="ed">${f('title','Überschrift')}<label class="fld"><span>Text</span><textarea id="e-text-${s.id}" data-ef="text">${esc(s.text||'')}</textarea></label><div class="row"><label class="btn sm file">Bild wählen<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:'<span class="sub" style="margin:0">ohne Bild: gelbe Streifen</span>'}</div></div>`;
-  return `<div class="ed"><span class="sub" style="margin:0">${s.type==='wall'?'Zeigt alle eingeschalteten Sponsoren, 12 pro Seite, pro Durchlauf die nächste Seite. Reihenfolge wie in der Sponsorenliste.':s.type==='next'?'Wird automatisch aus dem Spielplan erstellt. Während ein Spiel in der Shot Map läuft, steht hier der Live-Spielstand.':'Wird automatisch aus dem Spielplan erstellt.'}</span></div>`;
+  return `<div class="ed"><span class="sub" style="margin:0">${s.type==='lineup'?'Übernimmt die Linien und Torhüter der Kampfmannschaft aus der Kabinen-App für das nächste Spiel (ohne Powerplay und Unterzahl). Ohne Aufstellung wird die Folie übersprungen.':s.type==='next'?'Wird automatisch aus dem Spielplan erstellt. Während ein Spiel in der Shot Map läuft, steht hier der Live-Spielstand.':'Wird automatisch aus dem Spielplan erstellt.'}</span></div>`;
 }
 const hasEd=s=>['clip','video','image','info'].includes(s.type);
 function renderSlides(){
@@ -896,8 +958,8 @@ async function afterLogin(user){
   ROLE=r;
   let s;try{s=await loadState();net(true)}catch(e){if(S&&ROLE==='tv'){net(false);setTimeout(()=>afterLogin(user),30000);return}gate('err',errMsg(e));return}
   if(!s&&canEdit()){S=seed();await push()}
-  else if(s)S=normalize(s);
-  await Promise.all([loadSM(),loadIG()]);saveCache();
+  else if(s){const old=(s.v||1)<2;S=normalize(s);if(old&&canEdit())save()}
+  await Promise.all([loadSM(),loadIG(),loadKB()]);saveCache();
   subscribe();
   if(!S){gate('empty');clearTimeout(waitT);waitT=setTimeout(()=>afterLogin(user),30000);return}
   gateEl.hidden=true;READY=true;route();
@@ -905,7 +967,7 @@ async function afterLogin(user){
 async function boot(){
   if(location.hash==='#tv'){setKiosk(true)}
   // Fernseher: letzten Stand sofort zeigen, auch wenn das Internet noch fehlt
-  try{const c=JSON.parse(localStorage.getItem(CACHE));if(c&&c.S&&location.hash==='#tv'){S=normalize(c.S);SM=c.SM||[];IGL=c.IGL||{};IGP=c.IGP||[];lastOk=c.at||0;gateEl.hidden=true;fit();show(0,true)}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(CACHE));if(c&&c.S&&location.hash==='#tv'){S=normalize(c.S);SM=c.SM||[];IGL=c.IGL||{};IGP=c.IGP||[];KB=c.KB||KB;lastOk=c.at||0;gateEl.hidden=true;fit();show(0,true)}}catch(e){}
   if(!window.supabase){if(!S)gate('err','Die Anmeldung konnte nicht geladen werden. Prüfe die Internetverbindung.');else net(false);return}
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
@@ -926,7 +988,7 @@ function wakeUi(){document.body.classList.add('active');clearTimeout(idleT);idle
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='60ee3cbcf6';
+const BUILD='4cce6755ff';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
