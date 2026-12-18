@@ -391,10 +391,11 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
     <div class="grid">
       <div class="card">
         <h3>Ablauf und Taktung</h3>
-        <p class="sub">Wie lange jede Folie steht und wie oft die Partnerwand kommt (4 bis 8 Sponsoren pro Seite, jedes Mal die nächste Seite). Clips und Videos laufen so lange, wie bei ihnen eingestellt.</p>
+        <p class="sub">Wie lange jede Folie steht und wie oft die Partnerwand kommt (jedes Mal die nächste Seite). Clips und Videos laufen so lange, wie bei ihnen eingestellt.</p>
         <div class="two">
           <label class="fld"><span>Dauer pro Folie</span><select id="s-dur"></select></label>
           <label class="fld"><span>Partnerwand einschieben</span><select id="s-every"></select></label>
+          <label class="fld"><span>Sponsoren pro Partnerwand (höchstens)</span><select id="s-per"></select></label>
         </div>
         <div class="row" style="margin-top:12px;gap:18px">
           <label class="chk"><input type="checkbox" id="s-rail">Sponsorleiste unten</label>
@@ -458,7 +459,7 @@ const WD=['SO','MO','DI','MI','DO','FR','SA'],WDL=['SONNTAG','MONTAG','DIENSTAG'
 const SPONS0=[["askoe","ASKÖ"],["autohaus-zirl","Autohaus Zirl"],["bachmann-maschinentechnik","Bachmann Maschinentechnik"],["bioline","Bioline"],["bu-sch-athletik","BU:SCH Athletik"],["dr-a-text-training","Dr. A. Text & Training"],["druckwerkstatt-klaus-egger","Druckwerkstatt Klaus Egger"],["elektrotechnik-haider","Elektrotechnik Haider"],["erdbau-spiegl","Erdbau Spiegl"],["expert-group-car-expert","expert-group car-expert"],["falko-krismayr","Falko Krismayr"],["fiegl-spielberger","fiegl + spielberger"],["haider-installationstechnik","Haider Installationstechnik"],["hauser-roman-kfz","Hauser Roman KFZ"],["infina-hirschmann","INFINA Hirschmann"],["jaegert","Jägert"],["laner","Laner"],["mk-express","mk express"],["plattner-co","Plattner & Co"],["porr","PORR"],["raiffeisen","Raiffeisen"],["seelos-fenster-tueren","Seelos Fenster-Türen"],["sicher-haid","Sicher Haid"],["spirit-of-hockey","Spirit of Hockey"],["tanzer-paletten","Tanzer Paletten"],["tierambulatorium-zirl","Tierambulatorium Zirl"],["tiroler-tageszeitung","Tiroler Tageszeitung"],["tiwag","TIWAG"],["tyrolpv","tyrolPV"],["vermessung-buero-kofler","Vermessung Büro Kofler"],["wuerth-hochenburger","Würth-Hochenburger"]];
 const GAMES0=[['2026-11-08','17:30','A','Kufstein Dragons','HCK',5,0],['2026-11-27','19:30','A','Silz Bulls','SVS',3,7],['2026-12-04','20:00','H','EC Götzens','ECG'],['2026-12-07','20:00','H','EC Ehrwald','ECE'],['2026-12-12','17:15','A','EHC Kundl','KUN'],['2026-12-18','20:00','H','Kufstein Dragons','HCK'],['2026-12-20','20:00','H','WSG Wattens','ECW'],['2026-12-26','18:45','A','WSG Wattens','ECW'],['2027-01-02','17:30','H','Silz Bulls','SVS'],['2027-01-05','20:00','A','EC Ehrwald','ECE'],['2027-01-09','','A','EC Götzens','ECG'],['2027-01-15','20:00','H','EHC Kundl','KUN']];
 function seed(){
-  return {v:2,set:{dur:10,every:2,rail:true,clock:true},
+  return {v:2,set:{dur:10,every:2,per:8,rail:true,clock:true},
     sponsors:SPONS0.map(([k,name])=>({id:k,name,tier:'partner',on:true,logo:'logos/'+k+'.jpg'})),
     slides:[{id:uid(),type:'next',on:true},{id:'lineup',type:'lineup',on:true},{id:uid(),type:'plan',on:true},{id:uid(),type:'result',on:true},
       {id:uid(),type:'clip',on:true,title:'Highlights',sub:'',url:'',start:'',end:'',secs:60},
@@ -467,7 +468,7 @@ function seed(){
 }
 function normalize(s){
   s=s&&typeof s==='object'?s:{};
-  s.v=s.v||1;s.set=Object.assign({dur:10,every:2,rail:true,clock:true},s.set||{});
+  s.v=s.v||1;s.set=Object.assign({dur:10,every:2,per:8,rail:true,clock:true},s.set||{});
   ['sponsors','slides','games'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
   // Version 2: Sponsoren nur noch über die Partnerwand (wird automatisch eingeschoben), neue Folie Aufstellung
   if(s.v<2){s.slides=s.slides.filter(x=>x.type!=='wall');if(!s.slides.some(x=>x.type==='lineup')){const i=s.slides.findIndex(x=>x.type==='next');s.slides.splice(i<0?0:i+1,0,{id:'lineup',type:'lineup',on:true})}if(!+s.set.every)s.set.every=2;s.v=2}
@@ -580,8 +581,9 @@ function usable(s){
 function wallPages(){
   const sp=activeSponsors(),q=[];if(!sp.length)return [];
   [0,1,2].forEach(r=>sp.forEach(s=>{if(TIER[s.tier].w>r)q.push(s)}));
-  const n=Math.max(1,Math.ceil(q.length/8)),size=Math.ceil(q.length/n),pages=Array.from({length:n},()=>[]);
-  let p=0;q.forEach(s=>{for(let k=0;k<n;k++){const pg=pages[(p+k)%n];if(pg.length<size&&!pg.includes(s)){pg.push(s);if(pg.length>=size)p=(p+k+1)%n;return}}
+  // Höchstens so viele wie eingestellt pro Seite, gleichmäßig verteilt (z. B. 31 bei 8 → 8, 8, 8, 7; bei 6 → 6, 5, 5, 5, 5, 5)
+  const per=Math.min(8,Math.max(4,+S.set.per||8)),n=Math.max(1,Math.ceil(q.length/per)),base=Math.floor(q.length/n),cap=i=>base+(i<q.length%n?1:0),pages=Array.from({length:n},()=>[]);
+  let p=0;q.forEach(s=>{for(let k=0;k<n;k++){const i=(p+k)%n,pg=pages[i];if(pg.length<cap(i)&&!pg.includes(s)){pg.push(s);if(pg.length>=cap(i))p=(i+1)%n;return}}
     const pg=pages.find(x=>!x.includes(s));if(pg)pg.push(s)});
   return pages.filter(x=>x.length);
 }
@@ -813,6 +815,7 @@ function changed(){save();renderAdmin()}
 function renderSettings(){
   $('#s-dur').innerHTML=[6,8,10,12,15,20,30].map(v=>`<option value="${v}"${+S.set.dur===v?' selected':''}>${v} Sekunden</option>`).join('');
   $('#s-every').innerHTML=[[1,'nach jeder Folie'],[2,'nach jeder 2. Folie'],[3,'nach jeder 3. Folie'],[4,'nach jeder 4. Folie']].map(([v,l])=>`<option value="${v}"${+S.set.every===v?' selected':''}>${l}</option>`).join('');
+  $('#s-per').innerHTML=[4,5,6,7,8].map(v=>`<option value="${v}"${(+S.set.per||8)===v?' selected':''}>${v} Sponsoren</option>`).join('');
   $('#s-rail').checked=!!S.set.rail;$('#s-clock').checked=!!S.set.clock;
   const L=buildList(),unk=L.some(it=>!itemDur(it)),sec=Math.round(L.reduce((a,it)=>a+(itemDur(it)||90),0));
   $('#s-sum').textContent=`Ein kompletter Durchlauf hat ${L.length} Folien und dauert etwa ${Math.floor(sec/60)} Min ${sec%60} s${unk?' (Videos ohne Endzeit laufen so lange, wie sie sind)':''}. ${L.filter(x=>x.kind==='wall').length} davon sind Seiten der Partnerwand mit je ${(()=>{const p=wallPages().map(x=>x.length);return p.length?(Math.min(...p)===Math.max(...p)?p[0]:Math.min(...p)+'–'+Math.max(...p)):0})()} Sponsoren.`;
@@ -874,6 +877,7 @@ const SL=id=>S.slides.find(s=>s.id===id),SPN=id=>S.sponsors.find(s=>s.id===id),G
 function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
 $('#s-dur').onchange=e=>{S.set.dur=+e.target.value;changed()};
 $('#s-every').onchange=e=>{S.set.every=+e.target.value;changed()};
+$('#s-per').onchange=e=>{S.set.per=+e.target.value;changed()};
 $('#s-rail').onchange=e=>{S.set.rail=e.target.checked;changed()};
 $('#s-clock').onchange=e=>{S.set.clock=e.target.checked;changed()};
 $('#slides').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const s=SL(b.dataset.id);if(!s)return;const i=S.slides.indexOf(s);
@@ -988,7 +992,7 @@ function wakeUi(){document.body.classList.add('active');clearTimeout(idleT);idle
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='4cce6755ff';
+const BUILD='d1a64f2009';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
