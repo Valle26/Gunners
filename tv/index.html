@@ -1734,7 +1734,7 @@ function pickTeam(a){
   try{localStorage.setItem(LASTTEAM,TEAM)}catch(e){}
 }
 async function start(user){
-  USER=user;
+  USER=user;try{localStorage.setItem(LASTUSER,user.id)}catch(e){}
   const {data:mem,error}=await sb.from('g_access').select('*').eq('user_id',user.id).maybeSingle();
   if(error){net(false);setTimeout(()=>start(user),30000);return}
   // Neuer TV-Login: meldet sich selbst an und wartet, bis der Admin ihn einer Kabine zuordnet
@@ -1747,11 +1747,21 @@ async function start(user){
   $('#gate').hidden=true;
   await loadExt();await refresh(true);subscribe(user.id);
 }
+// Der Fernseher nutzt dieselbe Anmeldung wie die Gunners Startseite. Meldet man sich dort mit einem anderen Login an,
+// zeigt der Fernseher sofort dessen Kabine (früher hatte er eine eigene, getrennte Anmeldung, die hängen blieb).
+const OLDAUTH='gunners-kabine-tv-auth',LASTUSER='gunners-kabine-tv-user';
+const authKey=()=>{try{return 'sb-'+new URL(CFG.url).hostname.split('.')[0]+'-auth-token'}catch(e){return ''}};
+const sessUid=()=>{try{const v=JSON.parse(localStorage.getItem(authKey()));return v&&v.user&&v.user.id||null}catch(e){return null}};
+function migrateAuth(){try{const k=authKey(),old=localStorage.getItem(OLDAUTH);if(old!=null){if(k&&!localStorage.getItem(k))localStorage.setItem(k,old);localStorage.removeItem(OLDAUTH)}}catch(e){}}
+addEventListener('storage',e=>{if(USER&&e.key===authKey()&&sessUid()!==USER.id)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(USER&&document.visibilityState==='visible'&&sb)sb.auth.getSession().then(({data})=>{const id=data&&data.session&&data.session.user.id;if(id!==USER.id)location.reload()}).catch(()=>{})});
 async function tvBoot(){
-  fitStage();
-  try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&Array.isArray(c.rows)){if(c.ext){EXT.kasse=c.ext.kasse||null;EXT.sm=c.ext.sm||[]}loadDocs(c.rows);lastOk=c.at||0;renderStage(false)}}catch(e){}
+  fitStage();migrateAuth();
+  // Gespeicherten Stand nur zeigen, wenn er vom selben Login stammt
+  let same=true;try{const u=localStorage.getItem(LASTUSER),n=sessUid();if(u&&n&&u!==n){same=false;if(!TEAM_PARAM)TEAM='km'}}catch(e){}
+  if(same)try{const c=JSON.parse(localStorage.getItem(cacheKey()));if(c&&Array.isArray(c.rows)){if(c.ext){EXT.kasse=c.ext.kasse||null;EXT.sm=c.ext.sm||[]}loadDocs(c.rows);lastOk=c.at||0;renderStage(false)}}catch(e){}
   if(!configured()||!window.supabase){tvGate('setup');return}
-  sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'gunners-kabine-tv-auth'}});
+  sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
   if(!data.session){tvGate('login');return}
   start(data.session.user);
@@ -1781,7 +1791,7 @@ function pinNote(){
 }
 setInterval(pinNote,3000);
 // Neue Version auf GitHub: der Fernseher lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='93d88e2c93';
+const BUILD='795f44a8eb';
 async function checkVersion(){
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
 }
