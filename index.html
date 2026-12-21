@@ -215,10 +215,6 @@ async function afterLogin(user){
   const want=Q.get('zu'),wt=Q.get('team')||'km';
   if(want==='kabine'){const r=kabRole(ACC,wt);if(r&&r!=='tv'&&TEAMS.some(t=>t.id===wt)){location.replace(kabHref(wt));return}}
   else if(want&&APPS[want]&&appRole(ACC,want)){location.replace(APPS[want].href);return}
-  // Bildschirm-Login für Medien: direkt zum Fernseher-Ablauf
-  if(!ACC.is_admin&&ACC.medien==='tv'){location.replace(APPS.medien.href);return}
-  // Kabinen-TV-Login: direkt zum Fernseher (gleiche Anmeldung, zeigt immer die Kabine dieses Logins)
-  if(isTvLogin(ACC)&&!['shotmap','kasse','instagram'].some(k=>ACC[k])){location.replace('tv/');return}
   if(ACC.is_admin)await loadRows();
   subscribe();ungate();render();
 }
