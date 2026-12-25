@@ -507,7 +507,7 @@ function seedTeam(id){
 }
 const teamOf=id=>TEAMS.find(t=>t.id===id)||{id,name:id.toUpperCase()};
 // Anzeigename auf den Folien: „Gunners“, „Warriors“, „Gunners U15“
-function tn(id=TEAM){const t=teamOf(id);if(id==='km')return t.short||'Gunners';return t.short&&!/^gunners$/i.test(t.short)?t.short:t.name}
+function tn(id=TEAM){const t=teamOf(id);if(id==='km')return t.short||'Gunners';return t.short&&!/^gunners$/i.test(t.short)&&!uNum(t.short)?t.short:t.name}
 const club=()=>TEAM==='km'?'EC GUNNERS ZIRL':teamOf(TEAM).name.toUpperCase();
 const uNum=n=>{const m=String(n||'').match(/\bu\s?-?(\d{1,2})\b/i);return m?+m[1]:0};
 const tcode=()=>{if(TEAM==='km')return 'GUN';const u=uNum(teamOf(TEAM).name);return u?'U'+u:(words(tn())[0]||tn()).slice(0,3).toUpperCase()};
@@ -1102,7 +1102,7 @@ function wakeUi(ms){document.body.classList.add('active');clearTimeout(idleT);id
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='4a9c953cc7';
+const BUILD='b6e12068c7';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}
