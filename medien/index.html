@@ -349,15 +349,39 @@ a.btn{color:var(--fg);text-decoration:none;display:inline-flex;align-items:cente
 .addr{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#0e0f12;border:1px solid var(--line);border-radius:9px;padding:8px 10px;overflow-wrap:anywhere;margin:6px 0 0}
 .prog{height:6px;background:#24252b;border-radius:3px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--y);width:0}
 
+/* ---------- Mannschaft wählen: was am Fernseher läuft / was man bearbeitet ---------- */
+.rem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.rem .rc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.rem .rc.tv{border-color:var(--y)}
+.rem label{display:block;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.05em;margin-bottom:6px}
+.rem .rc.tv label{color:var(--y)}
+.rem select{width:100%;min-height:48px;font-size:18px;font-weight:600}
+.rem small{display:block;color:var(--mu);font-size:13px;line-height:1.4;margin-top:7px}
+.rem.solo{grid-template-columns:minmax(0,560px);justify-content:center}
+.ract{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:640px){
+  .rem{grid-template-columns:minmax(0,1fr)}
+  /* Spielplan am Handy: jede Zeile als Karte statt breiter Tabelle */
+  .gt{min-width:0;display:block}.gt thead{display:none}.gt tbody{display:grid;gap:10px}
+  .gt tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .gt td,.gt td:nth-child(n){width:auto;padding:0;min-width:0}
+  .gt td:nth-child(1){grid-column:span 3}.gt td:nth-child(2){grid-column:span 3}
+  .gt td:nth-child(4){grid-column:1/-1;grid-row:2}.gt td:nth-child(3){grid-column:span 4}.gt td:nth-child(5){grid-column:span 2}
+  .gt td:nth-child(6){grid-column:span 5}.gt td:nth-child(7){grid-column:span 1;text-align:right}
+  .gt td:nth-child(5) input{width:100%!important}
+}
+
 /* ---------- Bildschirm-Modus (Fernseher) ---------- */
 body.kiosk{overflow:hidden;background:#000}
-body.kiosk .top,body.kiosk #v-admin,body.kiosk .ctl,body.kiosk .flow,body.kiosk .hint{display:none!important}
+body.kiosk .top,body.kiosk .rem,body.kiosk .ract,body.kiosk #v-admin,body.kiosk .ctl,body.kiosk .flow,body.kiosk .hint{display:none!important}
 body.kiosk #v-screen{display:block!important}
 body.kiosk .app{padding:0;max-width:none}
 body.kiosk .wrap{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;box-shadow:none;z-index:50}
 .kbar{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));z-index:60;display:none;gap:8px}
 body.kiosk .kbar{display:flex;opacity:0;transition:opacity .3s;pointer-events:none}
 body.kiosk.active .kbar{opacity:1;pointer-events:auto}
+.kbar select{width:auto;max-width:46vw;background:rgba(20,21,25,.92);border:1px solid var(--y);border-radius:10px;padding:8px 12px;font-weight:600}
+.kbar{flex-wrap:wrap;justify-content:flex-end}
 .kbar .btn,.kbar a{background:rgba(20,21,25,.85);text-decoration:none}
 body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
 .netst{position:fixed;left:16px;bottom:16px;z-index:60;background:rgba(0,0,0,.75);color:#ffb3b3;font-size:14px;padding:6px 12px;border-radius:8px}
@@ -374,6 +398,12 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
     <div class="topa"><a class="btn" href="../">Apps</a><button class="btn" id="logout">Abmelden</button></div>
   </div>
 
+  <div class="rem" id="rem">
+    <div class="rc tv"><label for="r-team">AM FERNSEHER LÄUFT</label><select id="r-team"></select><small>Wechselt sofort auf dem Medien-Bildschirm.</small></div>
+    <div class="rc" id="rc-edit"><label for="e-team">MANNSCHAFT BEARBEITEN</label><select id="e-team"></select><small id="e-hint"></small></div>
+  </div>
+  <div class="ract" id="ract" hidden><a class="btn y" href="#tv">Dieses Gerät als Bildschirm starten</a></div>
+
   <section id="v-screen">
     <div class="wrap" id="wrap"><div class="st" id="st"></div></div>
     <div class="ctl">
@@ -384,7 +414,7 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
       <a class="btn" href="#tv">Bildschirm-Modus</a>
     </div>
     <div class="flow" id="flow" aria-label="Ablauf aller Folien"></div>
-    <p class="hint">Ein kompletter Durchlauf: Erst wenn alle Partner einmal dran waren, beginnt der Ablauf von vorne. Antippen springt zu einer Folie. Am Fernseher öffnest du diese Seite mit dem Bildschirm-Login, dann läuft alles von selbst im Vollbild.</p>
+    <p class="hint">Ein kompletter Durchlauf: Erst wenn alle Partner einmal dran waren, beginnt der Ablauf von vorne. Antippen springt zu einer Folie. Diese Vorschau ändert nichts am Fernseher: Was dort läuft, wählst du oben.</p>
   </section>
 
   <section id="v-admin" hidden>
@@ -416,7 +446,7 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
       </div>
       <div class="card">
         <h3>Sponsoren <span id="sp-count" style="color:var(--mu);font-weight:600"></span></h3>
-        <p class="sub">Sponsoren erscheinen auf der Partnerwand. Die Stufe bestimmt, wie oft: Hauptsponsor 3×, Premium 2×, Partner 1× pro Durchlauf. Ausgeschaltete Sponsoren werden nirgends gezeigt.</p>
+        <p class="sub">Sponsoren erscheinen auf der Partnerwand. Die Stufe bestimmt, wie oft: Hauptsponsor 3×, Premium 2×, Partner 1× pro Durchlauf. Ausgeschaltete Sponsoren werden nirgends gezeigt. <b style="color:var(--fg)">Die Sponsoren gelten für alle Mannschaften.</b></p>
         <div class="row" style="margin-bottom:10px"><input type="text" id="sp-q" placeholder="Sponsor suchen" aria-label="Sponsor suchen" style="flex:1;min-width:160px"></div>
         <div class="spl-list" id="sponsors"></div>
         <div class="row" style="margin-top:12px">
@@ -425,22 +455,22 @@ body.kiosk{cursor:none}body.kiosk.active{cursor:auto}
         </div>
       </div>
       <div class="card">
-        <h3>Spielplan Kampfmannschaft</h3>
+        <h3 id="g-title">Spielplan</h3>
         <p class="sub">Daraus entstehen „Nächstes Spiel“, „Spielplan“ und „Letztes Ergebnis“. Läuft ein Spiel in der Shot Map, zeigt der Bildschirm den Spielstand live. Danach übernimmt er das Ergebnis aus der Shot Map, solange du hier keines einträgst. Gegner-Logos kommen aus der Instagram-App.</p>
-        <div class="note" id="ig-info" style="margin-bottom:10px"></div><div class="tw"><table class="gt"><thead><tr><th>Datum</th><th>Zeit</th><th>Ort</th><th>Gegner</th><th>Kürzel</th><th>Gunners : Gegner</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
-        <button class="btn y" id="g-add" style="margin-top:8px">+ Spiel</button>
+        <div class="note" id="ig-info" style="margin-bottom:10px"></div><div class="tw"><table class="gt"><thead><tr><th>Datum</th><th>Zeit</th><th>Ort</th><th>Gegner</th><th>Kürzel</th><th id="g-us">Wir : Gegner</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
+        <div class="row" style="margin-top:8px"><button class="btn y" id="g-add">+ Spiel</button><button class="btn" id="g-imp">Spiele aus der Kabinen-App holen</button></div>
       </div>
       <div class="card">
         <h3>Fernseher</h3>
         <p class="sub">So läuft der Medien-Bildschirm auf einem Fernseher oder Mini-PC.</p>
-        <div class="note"><b>1.</b> Für jeden Fernseher einen eigenen Login anlegen (Supabase → Authentication → Add user).<br><b>2.</b> Auf der Gunners Startseite unter Personen und Rechte bei diesem Login „Medien: Nur Bildschirm“ wählen.<br><b>3.</b> Am Fernseher diese Adresse öffnen und einmal mit dem Login anmelden. Danach startet der Bildschirm von selbst im Vollbild-Ablauf und übernimmt jede Änderung sofort.
+        <div class="note"><b>1.</b> Für jeden Fernseher einen eigenen Login anlegen (Supabase → Authentication → Add user).<br><b>2.</b> Auf der Gunners Startseite unter Personen und Rechte bei diesem Login „Medien: Nur Bildschirm“ wählen.<br><b>3.</b> Am Fernseher diese Adresse öffnen und einmal mit dem Login anmelden. Danach startet der Bildschirm von selbst und übernimmt jede Änderung sofort.<br><b>4.</b> Welche Mannschaft läuft, wählst du oben oder am Fernseher selbst (Maus bewegen, dann rechts oben). Mit dem Medien-Login geht das auch am Handy. Alle Medien-Bildschirme zeigen dieselbe Mannschaft.
           <span class="addr" id="addr"></span></div>
-        <div class="row" style="margin-top:12px"><a class="btn y" href="#tv">Hier als Bildschirm starten</a><button class="btn danger" id="reset">Auf Ausgangsstand zurücksetzen</button></div>
+        <div class="row" style="margin-top:12px"><a class="btn y" href="#tv">Hier als Bildschirm starten</a><button class="btn danger" id="reset">Diese Mannschaft zurücksetzen</button></div>
       </div>
     </div>
   </section>
 </div>
-<div class="kbar" id="kbar"><button class="btn" id="fsbtn">Vollbild</button><a class="btn" id="kback" href="#bildschirm" hidden>Verwaltung</a><button class="btn" id="kout" hidden>Abmelden</button></div>
+<div class="kbar" id="kbar"><select id="k-team" aria-label="Mannschaft am Bildschirm"></select><button class="btn" id="fsbtn">Vollbild</button><a class="btn" id="kback" href="#bildschirm" hidden>Verwaltung</a><button class="btn" id="kout" hidden>Abmelden</button></div>
 <div class="netst" id="netst" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
@@ -449,7 +479,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const CFG={url:'https://zxjdzvdrcrwjumprayeo.supabase.co',key:'sb_publishable_AbQNgdUqUT8vaN0XRNFruQ_t7fQd7wg'};
-const HOME='../',ROW='main',BUCKET='medien',CACHE='gunners-medien-cache';
+const HOME='../',ROW='main',SCREENROW='screen',BUCKET='medien',CACHE='gunners-medien-cache2',ETEAMKEY='gunners-medien-mannschaft';
 const PUB='/storage/v1/object/public/'+BUCKET+'/';
 const TIER={haupt:{n:'Hauptsponsor',w:3,lab:'HAUPTSPONSOR'},premium:{n:'Premium',w:2,lab:'PREMIUM-PARTNER'},partner:{n:'Partner',w:1,lab:'PARTNER DER GUNNERS'}};
 const TYPES={next:'Nächstes Spiel',lineup:'Aufstellung',plan:'Spielplan',result:'Letztes Ergebnis',wall:'Partnerwand',clip:'YouTube-Clip',video:'Eigenes Video',image:'Plakat / Bild',info:'Ankündigung'};
@@ -466,6 +496,22 @@ function seed(){
       {id:uid(),type:'info',on:false,title:'Eure Ankündigung',text:'Diese Folie beschriftest du in der Verwaltung, z. B. für Kantine, Tickets oder Termine. Einschalten nicht vergessen.',img:''}],
     games:GAMES0.map(([date,time,ha,opp,abbr,gf,ga])=>({id:uid(),date,time,ha,opp,abbr,gf:gf==null?'':gf,ga:ga==null?'':ga}))};
 }
+// Ausgangsstand einer weiteren Mannschaft (feste Kennungen, damit er ohne Speichern überall gleich ist)
+const isYouth=t=>/\bu\s?-?\d{1,2}\b/i.test(t.name)||/^u\d{1,2}$/i.test(t.id);
+function seedTeam(id){
+  if(id==='km'){const s=seed();s.sponsors=SPL().length?SPL():s.sponsors;return s}
+  return {v:2,set:{dur:10,every:2,per:8,rail:true,clock:true},
+    // Nachwuchs: Aufstellung (Namen und Fotos) ist zuerst ausgeschaltet
+    slides:[{id:'next',type:'next',on:true},{id:'lineup',type:'lineup',on:!isYouth(teamOf(id))},{id:'plan',type:'plan',on:true},{id:'result',type:'result',on:true},
+      {id:'info',type:'info',on:false,title:'Eure Ankündigung',text:'Diese Folie beschriftest du in der Verwaltung. Einschalten nicht vergessen.',img:''}],games:[]};
+}
+const teamOf=id=>TEAMS.find(t=>t.id===id)||{id,name:id.toUpperCase()};
+// Anzeigename auf den Folien: „Gunners“, „Warriors“, „Gunners U15“
+function tn(id=TEAM){const t=teamOf(id);if(id==='km')return t.short||'Gunners';return t.short&&!/^gunners$/i.test(t.short)?t.short:t.name}
+const club=()=>TEAM==='km'?'EC GUNNERS ZIRL':teamOf(TEAM).name.toUpperCase();
+const uNum=n=>{const m=String(n||'').match(/\bu\s?-?(\d{1,2})\b/i);return m?+m[1]:0};
+const tcode=()=>{if(TEAM==='km')return 'GUN';const u=uNum(teamOf(TEAM).name);return u?'U'+u:(words(tn())[0]||tn()).slice(0,3).toUpperCase()};
+function useTeam(t){TEAM=t;if(!ST[t])ST[t]=normalize(seedTeam(t));S=ST[t];KB=KBS[t]||{players:{},games:[]}}
 function normalize(s){
   s=s&&typeof s==='object'?s:{};
   s.v=s.v||1;s.set=Object.assign({dur:10,every:2,per:8,rail:true,clock:true},s.set||{});
@@ -478,6 +524,12 @@ function normalize(s){
 }
 
 /* ---------- Zustand ---------- */
+// Jede Mannschaft hat eine eigene Zeile in md_state: 'main' = Kampfmannschaft (dort liegen auch die gemeinsamen Sponsoren),
+// 'team:<id>' = weitere Mannschaften, 'screen' = welche Mannschaft gerade am Fernseher läuft.
+let TEAMS=[{id:'km',name:'Kampfmannschaft',short:'Gunners',sort:0}],TEAM='km',ETEAM='km',SCREEN='km',ST={};
+const rowId=t=>t==='km'?ROW:'team:'+t,teamOfRow=id=>id===ROW?'km':String(id||'').startsWith('team:')?id.slice(5):null;
+const SPL=()=>ST.km?ST.km.sponsors:[];
+function setState(t,n){ST[t]=n;if(t===TEAM)S=n}
 let sb=null,ME=null,ROLE=null,S=null,SM=[],IGL={},IGP=[],KIOSK=false,READY=false;
 const canEdit=()=>ROLE==='edit'||ROLE==='admin';
 const mapRole=a=>!a||a.status!=='ok'?null:a.is_admin?'admin':a.medien||null;
@@ -505,7 +557,16 @@ function oppLogo(name){
 }
 
 /* Shot Map: Spielstand */
-const isUs=n=>/gunners/i.test(n||'')||(/\bzirl\b/i.test(n||'')&&!/warriors/i.test(n||''));
+// Zu welcher Mannschaft gehört ein Name aus der Shot Map? „Gunners U15“ → U15, „EC Warriors Zirl“ → Warriors, sonst Gunners/Zirl → Kampfmannschaft
+const wordIn=(w,n)=>new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)','i').test(n);
+function teamFromName(n){
+  n=String(n||'');const zirl=/gunners/i.test(n)||/\bzirl\b/i.test(n),u=uNum(n);
+  for(const t of TEAMS){if(t.id==='km')continue;const tu=uNum(t.name);
+    if(tu){if(u===tu&&zirl)return t.id;continue}
+    const w=words(tn(t.id)).filter(x=>x!=='gunners'&&x!=='zirl');if(w.length&&w.some(x=>wordIn(x,n))&&!u)return t.id}
+  return zirl&&!u&&!/warriors/i.test(n)?'km':null;
+}
+const isUs=n=>teamFromName(n)===TEAM;
 const smGames=()=>(SM||[]).filter(g=>g&&g.id&&Array.isArray(g.shots)&&!g.example&&(isUs(g.home)||isUs(g.away)));
 const smUs=g=>g.us==='H'||g.us==='A'?g.us:isUs(g.home)?'H':'A';
 const smPl=p=>p===4?'OVERTIME':(p||1)+'. DRITTEL';
@@ -528,7 +589,7 @@ const played=g=>{const e=eff(g);return !!e&&!e.live};
 const sortedGames=()=>S.games.filter(g=>g.date).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
 const nextGame=()=>sortedGames().find(g=>g.date>=today()&&!played(g));
 const lastGame=()=>sortedGames().filter(played).pop();
-const activeSponsors=()=>S.sponsors.filter(s=>s.on);
+const activeSponsors=()=>SPL().filter(s=>s.on);
 // Läuft gerade ein Gunners-Spiel in der Shot Map (heute, Status live)?
 function liveNow(){
   const m=smGames().filter(x=>x.status==='live'&&x.date===today()).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')))[0];
@@ -536,12 +597,13 @@ function liveNow(){
   return {m,g,gf:s.gf,ga:s.ga,home:us==='H',opp:g?g.opp:smOpp(m),abbr:g&&g.abbr||'',period:m.period};
 }
 
-/* Aufstellung aus der Kabinen-App (Kampfmannschaft): nur Linien, Verteidigerpaare und Torhüter */
-let KB={players:{},games:[]};
-async function loadKB(){
-  try{const [a,b]=await Promise.all([sb.from('kb_docs').select('key,data').eq('team','km').like('key','player:%'),sb.from('kb_docs').select('key,data').eq('team','km').like('key','game:%')]);
-    if(a.error||b.error)return false;const P={};(a.data||[]).forEach(r=>{if(r.data)P[r.data.id||r.key.slice(7)]=r.data});
-    KB={players:P,games:(b.data||[]).map(r=>r.data).filter(g=>g&&!g.example)};return true}catch(e){return false}
+/* Aufstellung aus der Kabinen-App (jede Mannschaft hat dort ihre eigene Kabine): nur Linien, Verteidigerpaare und Torhüter */
+let KB={players:{},games:[]};const KBS={};
+async function loadKB(t=TEAM){
+  const px=t==='km'?'':t+'/',q=k=>sb.from('kb_docs').select('key,data').eq('team',t).like('key',px+k+':%');
+  try{const [a,b]=await Promise.all([q('player'),q('game')]);
+    if(a.error||b.error)return false;const P={};(a.data||[]).forEach(r=>{if(r.data)P[r.data.id||r.key.slice(px.length+7)]=r.data});
+    KBS[t]={players:P,games:(b.data||[]).map(r=>r.data).filter(g=>g&&!g.example)};if(t===TEAM)KB=KBS[t];return true}catch(e){return false}
 }
 const kbP=id=>id&&KB.players[id]||null;
 const lineupHas=g=>(g.lines||[]).some(l=>l&&(l.lw||l.c||l.rw))||(g.pairs||[]).some(p=>p&&(p.ld||p.rd))||!!g.g1;
@@ -552,7 +614,7 @@ function lineupGame(){
 }
 // Captain und Assistenten wie in der Kabinen-App (ohne eigene Auswahl gilt der Standard)
 const LEAD0=[['Kranebitter','Luca'],['Wenter','Thomas'],['Steiner','Jonas']];
-function leadOf(g){if(g&&g.cap!==undefined)return {c:g.cap||null,a:[(g.alt||[])[0]||null,(g.alt||[])[1]||null]};
+function leadOf(g){if(g&&g.cap!==undefined)return {c:g.cap||null,a:[(g.alt||[])[0]||null,(g.alt||[])[1]||null]};if(TEAM!=='km')return {c:null,a:[]};
   const f=(l,v)=>{const p=Object.values(KB.players).find(p=>String(p.last||'').trim().toLowerCase()===l.toLowerCase()&&String(p.first||'').trim().toLowerCase()===v.toLowerCase());return p?p.id:null};
   const [c,a1,a2]=LEAD0.map(([l,v])=>f(l,v));return {c,a:[a1,a2]}}
 
@@ -604,9 +666,9 @@ const itemDur=it=>(it.kind==='clip'||it.kind==='video')?mediaDur(it.slide):+S.se
 
 /* ---------- Folien zeichnen ---------- */
 function clockHtml(){const d=new Date();return `<span class="clk">${pad(d.getHours())}<i>:</i>${pad(d.getMinutes())}</span><span class="dt">${WD[d.getDay()]}<br>${pad(d.getDate())}.${pad(d.getMonth()+1)}.</span>`}
-function liveBug(){const L=liveNow();if(!L)return '';const h=L.home?L.gf:L.ga,a=L.home?L.ga:L.gf,us='GUN',op=esc((L.abbr||words(L.opp)[0]||L.opp||'').slice(0,3).toUpperCase());
+function liveBug(){const L=liveNow();if(!L)return '';const h=L.home?L.gf:L.ga,a=L.home?L.ga:L.gf,us=esc(tcode()),op=esc((L.abbr||words(L.opp)[0]||L.opp||'').slice(0,3).toUpperCase());
   return `<span class="live"><i></i>${L.home?us:op} ${h}:${a} ${L.home?op:us}<small>${smPl(L.period)}</small></span>`}
-const hdr=(cat,cls='')=>`<div class="hdr ${cls}"><img src="gunners.png" alt=""><span class="club">EC GUNNERS ZIRL</span><span class="cat">${esc(cat)}</span>${liveBug()}${S.set.clock?clockHtml():''}</div>`;
+const hdr=(cat,cls='')=>`<div class="hdr ${cls}"><img src="gunners.png" alt=""><span class="club">${esc(club())}</span><span class="cat">${esc(cat)}</span>${liveBug()}${S.set.clock?clockHtml():''}</div>`;
 const lgImg=sp=>{const s=logoSrc(sp);return s?`<img src="${esc(s)}" alt="${esc(sp.name)}">`:`<span>${esc(sp.name)}</span>`};
 function rail(i){
   const sp=activeSponsors();if(!S.set.rail||!sp.length)return '';
@@ -616,19 +678,19 @@ function rail(i){
 const circ=(abbr,opp)=>esc((abbr||words(opp)[0]||opp||'?').slice(0,4).toUpperCase());
 const oppBall=(name,abbr,cls,d)=>{const u=oppLogo(name);return u?`<div class="${cls} lg in" style="--d:${d}"><img src="${esc(u)}" alt=""></div>`:`<div class="${cls} in" style="--d:${d}">${circ(abbr,name)}</div>`};
 function board(home,opp,abbr,h,a,badge,meta){
-  const L=`<div class="tm2 in"><img src="badge.png" alt="EC Zirl"><b>Gunners</b></div>`,R=`<div class="tm2 in" style="--d:.4s">${(()=>{const u=oppLogo(opp);return u?`<div class="c lg"><img src="${esc(u)}" alt=""></div>`:`<div class="c">${circ(abbr,opp)}</div>`})()}<b>${esc(opp)}</b></div>`;
+  const L=`<div class="tm2 in"><img src="badge.png" alt="EC Zirl"><b>${esc(tn())}</b></div>`,R=`<div class="tm2 in" style="--d:.4s">${(()=>{const u=oppLogo(opp);return u?`<div class="c lg"><img src="${esc(u)}" alt=""></div>`:`<div class="c">${circ(abbr,opp)}</div>`})()}<b>${esc(opp)}</b></div>`;
   return `<div class="sb">${home?L:R}<div class="sc in" style="--d:.3s">${badge}<div class="n" style="margin-top:20px"><span class="${home?'us':''}">${esc(h)}</span><i>:</i><span class="${home?'':'us'}">${esc(a)}</span></div><div class="m">${meta}</div></div>${home?R:L}</div>`;
 }
 const sgH=()=>(S.set.rail?960:1040)-300-34*2;
 function slideHtml(it,i){
   const tex='<div class="tex"></div>';
   if(it.kind==='wall'){const sp=it.sp,n=sp.length,cols=n<=4?2:n<=6?3:4;
-    return tex+hdr('UNSERE PARTNER')+`<div class="hd in"><div><div class="k">DANKE FÜR EURE UNTERSTÜTZUNG</div><h2>Partner der Gunners</h2></div>${it.pages>1?`<div class="pg"><b>${it.page+1}</b> / ${it.pages}</div>`:''}</div>
+    return tex+hdr('UNSERE PARTNER')+`<div class="hd in"><div><div class="k">DANKE FÜR EURE UNTERSTÜTZUNG</div><h2>Partner der ${esc(TEAM==='km'||/gunners/i.test(teamOf(TEAM).name)?'Gunners':tn())}</h2></div>${it.pages>1?`<div class="pg"><b>${it.page+1}</b> / ${it.pages}</div>`:''}</div>
     <div class="wall" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${Math.ceil(n/cols)},1fr)">${sp.map((s,k)=>`<div class="t in" style="--d:${(.2+k*.08).toFixed(2)}s">${s.tier!=='partner'?`<span class="tier">${TIER[s.tier].n.toUpperCase()}</span>`:''}${lgImg(s)}</div>`).join('')}</div>`}
   if(it.kind==='next'){
     const L=liveNow();
     if(L){const h=L.home?L.gf:L.ga,a=L.home?L.ga:L.gf;
-      return tex+`<div class="hdr"><img src="gunners.png" alt=""><span class="club">EC GUNNERS ZIRL</span><span class="cat">LIVE</span>${S.set.clock?`<span style="margin-left:auto"></span>${clockHtml()}`:''}</div>`+
+      return tex+`<div class="hdr"><img src="gunners.png" alt=""><span class="club">${esc(club())}</span><span class="cat">LIVE</span>${S.set.clock?`<span style="margin-left:auto"></span>${clockHtml()}`:''}</div>`+
         board(L.home,L.opp,L.abbr,h,a,`<span class="rl lv"><i></i>LIVE · ${smPl(L.period)}</span>`,L.home?'HEIMSPIEL · EISARENA ZIRL':'AUSWÄRTSSPIEL')+rail(i)}
     const g=nextGame();
     if(!g)return tex+hdr('NÄCHSTES SPIEL')+`<div class="hd"><div><div class="k">SPIELPLAN</div><h2>Kein Spiel geplant</h2></div></div>`+rail(i);
@@ -646,10 +708,10 @@ function slideHtml(it,i){
     const blocks=[];for(let k=0;k<nB;k++){const l=(g.lines||[])[k]||{},pr=(g.pairs||[])[k]||{};
       blocks.push(`<div class="lb"><div class="lh">${k+1}. LINIE</div><div class="rw">${card(l.lw,'LW')}${card(l.c,'C')}${card(l.rw,'RW')}</div><div class="rw">${pr.ld||pr.rd?card(pr.ld,'LD')+card(pr.rd,'RD'):''}</div></div>`)}
     const opp=sg?sg.opp:g.opp,home=sg?sg.ha==='H':g.home!==false;
-    return tex+hdr('AUFSTELLUNG')+`<div class="hd in"><div><div class="k">${WD[dObj(g.date).getDay()]} ${dShort(g.date)}${sg&&sg.time?' · '+esc(sg.time)+' UHR':''} · ${home?'HEIMSPIEL':'AUSWÄRTS'}</div><h2>Gunners vs ${esc(opp||'Gegner')}</h2></div></div>
+    return tex+hdr('AUFSTELLUNG')+`<div class="hd in"><div><div class="k">${WD[dObj(g.date).getDay()]} ${dShort(g.date)}${sg&&sg.time?' · '+esc(sg.time)+' UHR':''} · ${home?'HEIMSPIEL':'AUSWÄRTS'}</div><h2>${esc(tn())} vs ${esc(opp||'Gegner')}</h2></div></div>
     <div class="lu${S.set.rail?' rl':''}" style="--cw:${cw}px">${blocks.join('')}<div class="lb"><div class="lh">TOR</div><div class="rw">${card(g.g1,'G')}</div><div class="rw">${g.g2?card(g.g2,'G'):''}</div></div></div>`+rail(i)}
   if(it.kind==='plan'){const all=sortedGames(),past=all.filter(played).slice(-2),fut=all.filter(g=>!played(g)&&g.date>=today()).slice(0,5),rows=past.concat(fut),nx=fut[0];
-    return tex+hdr('SPIELPLAN')+`<div class="hd in"><div><div class="k">KAMPFMANNSCHAFT</div><h2>Spielplan</h2></div></div><div class="tbl">${rows.map((g,k)=>{
+    return tex+hdr('SPIELPLAN')+`<div class="hd in"><div><div class="k">${esc(teamOf(TEAM).name.toUpperCase())}</div><h2>Spielplan</h2></div></div><div class="tbl">${rows.map((g,k)=>{
       const e=eff(g),pl=!!e&&!e.live,hs=e?(g.ha==='H'?[e.gf,e.ga]:[e.ga,e.gf]):['',''],r=pl?resOf(e.gf,e.ga):'',lg=oppLogo(g.opp);
       const right=pl?`<span class="${r}">${hs[0]}:${hs[1]}</span><em class="${r}">${RESN[r]}</em>`:e&&e.live?`<span class="lvs">${hs[0]}:${hs[1]}</span><em class="lvs" style="color:#ff4d53">LIVE</em>`:g===nx?'<span class="soon">NÄCHSTES SPIEL</span>':'';
       return `<div class="r in ${pl?'past':g===nx?'next':''}" style="--d:${(.2+k*.06).toFixed(2)}s"><span class="d"><small>${WD[dObj(g.date).getDay()]}</small>${dShort(g.date)}</span>${g.time?`<span class="tm">${esc(g.time)}<small>UHR</small></span>`:'<span class="tm tbd">ZEIT OFFEN</span>'}<span class="ha${g.ha==='H'?' h':''}">${g.ha==='H'?'HEIM':'AUSWÄRTS'}</span><span class="o">${lg?`<img src="${esc(lg)}" alt="">`:''}${esc(g.opp)}<small>${esc(g.abbr||'')}</small></span><span class="s">${right}</span></div>`}).join('')}</div>`+rail(i)}
@@ -762,22 +824,51 @@ addEventListener('keydown',e=>{if(KIOSK||$('#v-screen').hidden||/INPUT|SELECT|TE
 setInterval(()=>{if(!S||!S.set.clock)return;st.querySelectorAll('.clk').forEach(c=>{const d=c.nextElementSibling;const t=document.createElement('span');t.innerHTML=clockHtml();c.replaceWith(t.children[0]);if(d&&d.classList.contains('dt'))d.replaceWith(t.children[0])})},15000);
 
 /* ---------- Speichern ---------- */
-let saveT=null,pending=false,lastJ='';
+let saveT=null,pushing=false;const DIRTY=new Set();
 function setSync(k){const e=$('#sync');if(!e)return;e.className='sync'+(k==='ok'?'':' '+k);e.textContent=k==='saving'?'speichert …':k==='err'?'nicht gespeichert, neuer Versuch …':'gespeichert'}
-function save(){if(!canEdit())return;pending=true;setSync('saving');clearTimeout(saveT);saveT=setTimeout(push,700)}
+function save(t=TEAM){if(!canEdit())return;DIRTY.add(t);setSync('saving');clearTimeout(saveT);saveT=setTimeout(push,700)}
+const rowState=t=>{if(t==='km')return ST.km;const o=Object.assign({},ST[t]);delete o.sponsors;return o};
 async function push(){
-  clearTimeout(saveT);const j=stable(S);
-  const {error}=await sb.from('md_state').upsert({id:ROW,state:S,updated_at:new Date().toISOString(),updated_by:ME.id});
-  if(error){setSync('err');toast('Nicht gespeichert: '+errMsg(error));saveT=setTimeout(push,8000);return false}
-  lastJ=j;if(stable(S)===j){pending=false;setSync('ok')}else saveT=setTimeout(push,700);
-  saveCache();return true;
+  clearTimeout(saveT);if(pushing){saveT=setTimeout(push,700);return false}pushing=true;let ok=true;
+  for(const t of [...DIRTY]){const j=stable(ST[t]);let error=null;
+    try{({error}=await sb.from('md_state').upsert({id:rowId(t),state:rowState(t),updated_at:new Date().toISOString(),updated_by:ME.id}))}catch(e){error=e}
+    if(error){ok=false;setSync('err');toast('Nicht gespeichert: '+errMsg(error));break}
+    if(stable(ST[t])===j)DIRTY.delete(t)}
+  pushing=false;if(!ok)saveT=setTimeout(push,8000);else if(DIRTY.size)saveT=setTimeout(push,700);else setSync('ok');
+  saveCache();return ok;
 }
-function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({S,SM:SM.filter(g=>g.date>=daysAgo(120)),IGL,IGP,KB,at:Date.now()}))}catch(e){}}
+function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify({ST,TEAMS,SCREEN,SM:SM.filter(g=>g.date>=daysAgo(120)),IGL,IGP,KBS:{[TEAM]:KB},at:Date.now()}))}catch(e){}}
 const daysAgo=n=>{const d=new Date(Date.now()-n*864e5);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 
 /* ---------- Laden ---------- */
 const errMsg=e=>{const m=(e&&e.message)||String(e||'');if(/fetch|network/i.test(m))return 'keine Verbindung';if(/row-level|permission|policy/i.test(m))return 'keine Berechtigung';if(/md_state|relation|does not exist/i.test(m))return 'Tabelle fehlt (medien-setup.sql ausführen)';return m||'unbekannter Fehler'};
-async function loadState(){const {data,error}=await sb.from('md_state').select('state').eq('id',ROW).maybeSingle();if(error)throw error;return data?data.state:null}
+async function loadRows(){const {data,error}=await sb.from('md_state').select('id,state');if(error)throw error;return data||[]}
+async function loadTeams(){try{const {data,error}=await sb.from('g_teams').select('*').order('sort').order('created_at');if(!error&&data&&data.length){const ch=stable(data)!==stable(TEAMS);TEAMS=data;return ch}}catch(e){}return false}
+const okTeam=t=>TEAMS.some(x=>x.id===t)?t:'km';
+// Übernimmt Zeilen aus der Datenbank; eigene, noch nicht gespeicherte Änderungen bleiben stehen. Liefert true, wenn sich etwas geändert hat.
+function takeRow(r){
+  if(!r||!r.id||!r.state)return false;
+  if(r.id===SCREENROW){const t=okTeam(r.state.team);if(t===SCREEN)return false;SCREEN=t;return 'screen'}
+  const t=teamOfRow(r.id);if(!t||DIRTY.has(t))return false;const n=normalize(r.state);if(ST[t]&&stable(ST[t])===stable(n))return false;setState(t,n);return true;
+}
+// Am Fernseher eine andere Mannschaft zeigen (Handy, Verwaltung oder am Fernseher selbst)
+async function setScreen(t){
+  const before=SCREEN;SCREEN=t;screenChanged();
+  let error=null;try{({error}=await sb.from('md_state').upsert({id:SCREENROW,state:{team:t},updated_at:new Date().toISOString(),updated_by:ME.id}))}catch(e){error=e}
+  if(error){SCREEN=before;screenChanged();toast('Nicht umgeschaltet: '+(/row-level|permission|policy/i.test(error.message||'')?'medien-mannschaften.sql in Supabase ausführen':errMsg(error)));return}
+  toast('Am Fernseher läuft jetzt: '+teamOf(t).name);saveCache();
+}
+function screenChanged(){renderTeams();if(KIOSK&&TEAM!==SCREEN){useTeam(SCREEN);show(0,true);loadKB(SCREEN).then(ok=>{if(ok){saveCache();refreshCurrent()}})}}
+function renderTeams(){
+  const o=v=>TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===v?' selected':''}>${esc(t.name)}</option>`).join('');
+  [['#r-team',SCREEN],['#k-team',SCREEN],['#e-team',ETEAM]].forEach(([q,v])=>{const e=$(q);if(document.activeElement!==e||e.value!==v)e.innerHTML=o(v)});
+  $('#e-hint').textContent=ETEAM===SCREEN?'Läuft gerade am Fernseher: Änderungen sind dort sofort zu sehen.':'Läuft gerade nicht am Fernseher. Dort ist: '+teamOf(SCREEN).name+'.';
+}
+function setEdit(t){ETEAM=okTeam(t);try{localStorage.setItem(ETEAMKEY,ETEAM)}catch(e){}openEd=null;armed=null;renderTeams();useTeam(ETEAM);
+  if(!$('#v-admin').hidden)renderAdmin();else show(0,false);
+  loadKB(ETEAM).then(ok=>{if(ok){refreshCurrent();if(!$('#v-admin').hidden)renderAdmin()}})}
+$('#r-team').onchange=e=>setScreen(e.target.value);$('#k-team').onchange=e=>{setScreen(e.target.value);e.target.blur()};
+$('#e-team').onchange=e=>setEdit(e.target.value);
 async function loadSM(){try{const {data,error}=await sb.from('sm_games').select('id,data');if(error)throw error;SM=(data||[]).map(r=>r.data&&Object.assign({},r.data,{id:r.id})).filter(Boolean);return true}catch(e){return false}}
 let IGERR='';
 // Logos, die in der Instagram-App als Datei im Ordner instagram/import liegen, haben einen relativen Pfad: von hier aus über ../instagram/ erreichen
@@ -790,8 +881,9 @@ async function loadIG(){
 let lastOk=0;
 function net(ok){const n=$('#netst');if(ok){lastOk=Date.now();n.hidden=true;return}n.hidden=false;n.textContent=lastOk?'Offline · zeige den Stand von '+pad(new Date(lastOk).getHours())+':'+pad(new Date(lastOk).getMinutes())+' Uhr':'Offline · keine Verbindung zum Server'}
 async function refresh(){
-  try{const s=await loadState();net(true);
-    if(s&&!pending){const n=normalize(s);if(stable(n)!==stable(S)){S=n;changedRemote()}}
+  try{if(await loadTeams())renderTeams();const rows=await loadRows();net(true);
+    let ch=false,sc=false;rows.forEach(r=>{const x=takeRow(r);if(x==='screen')sc=true;else if(x)ch=true});
+    if(sc)screenChanged();if(ch)changedRemote();
   }catch(e){net(false)}
   const a=await loadSM(),b=await loadKB();if(a||b)refreshCurrent();
   saveCache();
@@ -801,9 +893,9 @@ let chan=null,smT=null,kbT=null;
 function subscribe(){
   if(chan)sb.removeChannel(chan);
   chan=sb.channel('md-app')
-    .on('postgres_changes',{event:'*',schema:'public',table:'md_state'},pl=>{const s=pl.new&&pl.new.state;if(!s||pending)return;const n=normalize(s);if(stable(n)===stable(S))return;S=n;saveCache();changedRemote()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'md_state'},pl=>{const x=takeRow(pl.new);if(!x)return;saveCache();if(x==='screen')screenChanged();else changedRemote()})
     .on('postgres_changes',{event:'*',schema:'public',table:'sm_games'},()=>{clearTimeout(smT);smT=setTimeout(async()=>{if(await loadSM()){saveCache();refreshCurrent();if(!$('#v-admin').hidden&&!KIOSK)renderGames()}},600)})
-    .on('postgres_changes',{event:'*',schema:'public',table:'kb_docs',filter:'team=eq.km'},pl=>{const r=pl.new&&pl.new.key?pl.new:pl.old;if(!r||!/^(player|game):/.test(r.key||''))return;clearTimeout(kbT);kbT=setTimeout(async()=>{if(await loadKB()){saveCache();refreshCurrent();if(!$('#v-admin').hidden&&!KIOSK)renderSlides()}},800)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'kb_docs'},pl=>{const r=pl.new&&pl.new.key?pl.new:pl.old,m=String(r&&r.key||'').match(/^(?:([a-z0-9-]+)\/)?(player|game):/);if(!m||(m[1]||'km')!==TEAM)return;clearTimeout(kbT);kbT=setTimeout(async()=>{if(await loadKB()){saveCache();refreshCurrent();if(!$('#v-admin').hidden&&!KIOSK)renderSlides()}},800)})
     .on('postgres_changes',{event:'*',schema:'public',table:'g_access',filter:'user_id=eq.'+ME.id},pl=>{if(pl.eventType==='DELETE'||mapRole(pl.new)!==ROLE)location.reload()})
     .subscribe(s=>{if(s==='SUBSCRIBED')net(true);else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')net(false)});
 }
@@ -811,7 +903,8 @@ function subscribe(){
 /* ---------- Verwaltung ---------- */
 let openEd=null,armed=null;
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
-function changed(){save();renderAdmin()}
+function changed(t=TEAM){save(t);renderAdmin()}
+const changedSp=()=>changed('km');
 function renderSettings(){
   $('#s-dur').innerHTML=[6,8,10,12,15,20,30].map(v=>`<option value="${v}"${+S.set.dur===v?' selected':''}>${v} Sekunden</option>`).join('');
   $('#s-every').innerHTML=[[1,'nach jeder Folie'],[2,'nach jeder 2. Folie'],[3,'nach jeder 3. Folie'],[4,'nach jeder 4. Folie']].map(([v,l])=>`<option value="${v}"${+S.set.every===v?' selected':''}>${l}</option>`).join('');
@@ -839,7 +932,7 @@ function slideEditor(s){
   if(s.type==='video')return `<div class="ed"><div class="row"><label class="btn sm file">${s.src?'Anderes Video wählen':'Video wählen (MP4)'}<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" data-evid="${s.id}"></label>${s.src?`<button class="btn sm danger" data-act="vidrm" data-id="${s.id}">Video entfernen</button>`:''}</div><div class="prog" id="vp-${s.id}" hidden><i></i></div>${f('title','Titel (groß, wird nach 8 s ausgeblendet)')}${f('sub','Zusatzzeile')}${cutF}<span class="sub" style="margin:0">Für interne Videos, die nicht auf YouTube sollen. Höchstens 50 MB, am besten MP4. Läuft ohne Ton und ohne Ende-Angabe bis zum Schluss.</span></div>`;
   if(s.type==='image')return `<div class="ed">${f('title','Name (nur für dich)')}<div class="row"><label class="btn sm file">${s.img?'Anderes Bild wählen':'Bild wählen'}<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:''}</div><span class="sub" style="margin:0">Plakat, Flyer oder ein fertiges Bild aus der Instagram-App. Wird ganz gezeigt, Hoch- oder Querformat.</span></div>`;
   if(s.type==='info')return `<div class="ed">${f('title','Überschrift')}<label class="fld"><span>Text</span><textarea id="e-text-${s.id}" data-ef="text">${esc(s.text||'')}</textarea></label><div class="row"><label class="btn sm file">Bild wählen<input type="file" accept="image/*" data-eimg="${s.id}"></label>${s.img?`<button class="btn sm danger" data-act="imgrm" data-id="${s.id}">Bild entfernen</button>`:'<span class="sub" style="margin:0">ohne Bild: gelbe Streifen</span>'}</div></div>`;
-  return `<div class="ed"><span class="sub" style="margin:0">${s.type==='lineup'?'Übernimmt die Linien und Torhüter der Kampfmannschaft aus der Kabinen-App für das nächste Spiel (ohne Powerplay und Unterzahl). Ohne Aufstellung wird die Folie übersprungen.':s.type==='next'?'Wird automatisch aus dem Spielplan erstellt. Während ein Spiel in der Shot Map läuft, steht hier der Live-Spielstand.':'Wird automatisch aus dem Spielplan erstellt.'}</span></div>`;
+  return `<div class="ed"><span class="sub" style="margin:0">${s.type==='lineup'?'Übernimmt die Linien und Torhüter dieser Mannschaft aus der Kabinen-App für das nächste Spiel (ohne Powerplay und Unterzahl). Ohne Aufstellung wird die Folie übersprungen.':s.type==='next'?'Wird automatisch aus dem Spielplan erstellt. Während ein Spiel in der Shot Map läuft, steht hier der Live-Spielstand.':'Wird automatisch aus dem Spielplan erstellt.'}</span></div>`;
 }
 const hasEd=s=>['clip','video','image','info'].includes(s.type);
 function renderSlides(){
@@ -854,12 +947,13 @@ function renderSlides(){
 function renderSponsors(){
   const q=($('#sp-q').value||'').toLowerCase();
   $('#sp-count').textContent=`· ${activeSponsors().length} aktiv`;
-  $('#sponsors').innerHTML=S.sponsors.map((s,k)=>({s,k})).filter(({s})=>!q||s.name.toLowerCase().includes(q)).map(({s,k})=>`<div class="sp${s.on?'':' off'}">
+  $('#sponsors').innerHTML=SPL().map((s,k)=>({s,k})).filter(({s})=>!q||s.name.toLowerCase().includes(q)).map(({s,k})=>`<div class="sp${s.on?'':' off'}">
     <div class="lg">${logoSrc(s)?`<img src="${esc(logoSrc(s))}" alt="">`:`<span>${esc(s.name)}</span>`}</div>
     <div class="f"><input type="text" id="sn-${s.id}" data-sf="name" data-id="${s.id}" value="${esc(s.name)}" aria-label="Name"><select id="st-${s.id}" data-sf="tier" data-id="${s.id}" aria-label="Stufe">${Object.entries(TIER).map(([v,t])=>`<option value="${v}"${s.tier===v?' selected':''}>${t.n}</option>`).join('')}</select></div>
     <div class="a"><label class="chk"><input type="checkbox" data-sf="on" data-id="${s.id}"${s.on?' checked':''}>an</label><button class="ib" data-sact="up" data-id="${s.id}" ${k?'':'disabled'} aria-label="nach oben">↑</button><label class="btn sm file">Logo<input type="file" accept="image/*" data-slogo="${s.id}"></label><button class="btn sm danger" data-sact="del" data-id="${s.id}">${armed==='s'+s.id?'Sicher?':'✕'}</button></div></div>`).join('')||'<p class="sub">Kein Sponsor gefunden.</p>';
 }
 function renderGames(){
+  $('#g-title').textContent='Spielplan '+teamOf(TEAM).name;$('#g-us').textContent=tn()+' : Gegner';
   const nl=new Set(IGP.map(p=>p.url).concat(Object.values(IGL).filter(v=>v&&v.url).map(v=>v.url))).size,miss=[...new Set(S.games.filter(g=>g.opp&&!oppLogo(g.opp)).map(g=>g.opp))];
   $('#ig-info').innerHTML=IGERR?`<b>Gegner-Logos konnten nicht gelesen werden:</b> ${esc(IGERR)}. Wurde medien-setup.sql in Supabase ausgeführt?`:`<b>Gegner-Logos aus der Instagram-App:</b> ${nl} gefunden. ${miss.length?'Ohne Logo: '+esc(miss.join(', ')):'Alle Gegner haben ein Logo.'}`;
   $('#games').innerHTML=sortedGames().concat(S.games.filter(g=>!g.date)).map(g=>{const lg=oppLogo(g.opp),m=!manual(g)&&g.date?smFor(g):null,sc=m?smScore(m):null;
@@ -868,12 +962,12 @@ function renderGames(){
     <td><input type="time" id="gt-${g.id}" data-gf="time" data-id="${g.id}" value="${esc(g.time)}" aria-label="Zeit"></td>
     <td><select id="gh-${g.id}" data-gf="ha" data-id="${g.id}" aria-label="Ort"><option value="H"${g.ha==='H'?' selected':''}>Heim</option><option value="A"${g.ha==='A'?' selected':''}>Auswärts</option></select></td>
     <td class="op"><span class="lgth${lg?'':' no'}" title="${lg?'Logo aus der Instagram-App':'Kein Logo gefunden: in der Instagram-App unter Gegner-Logos hochladen'}">${lg?`<img src="${esc(lg)}" alt="">`:'?'}</span><input type="text" id="go-${g.id}" data-gf="opp" data-id="${g.id}" value="${esc(g.opp)}" aria-label="Gegner"></td>
-    <td><input type="text" id="ga-${g.id}" data-gf="abbr" data-id="${g.id}" value="${esc(g.abbr)}" maxlength="4" style="width:70px" aria-label="Kürzel"></td>
-    <td class="sc"><input type="number" min="0" id="gf1-${g.id}" data-gf="gf" data-id="${g.id}" value="${esc(g.gf)}" placeholder="${sc?sc.gf:''}" aria-label="Tore Gunners"> : <input type="number" min="0" id="gf2-${g.id}" data-gf="ga" data-id="${g.id}" value="${esc(g.ga)}" placeholder="${sc?sc.ga:''}" aria-label="Tore Gegner">${m?`<span class="smsrc">${m.status==='live'?'läuft gerade (Shot Map)':'aus der Shot Map'}</span>`:''}</td>
+    <td><input type="text" id="ga-${g.id}" data-gf="abbr" data-id="${g.id}" value="${esc(g.abbr)}" maxlength="4" style="width:70px" placeholder="Kürzel" aria-label="Kürzel"></td>
+    <td class="sc"><input type="number" min="0" id="gf1-${g.id}" data-gf="gf" data-id="${g.id}" value="${esc(g.gf)}" placeholder="${sc?sc.gf:'wir'}" aria-label="Tore ${esc(tn())}"> : <input type="number" min="0" id="gf2-${g.id}" data-gf="ga" data-id="${g.id}" value="${esc(g.ga)}" placeholder="${sc?sc.ga:'sie'}" aria-label="Tore Gegner">${m?`<span class="smsrc">${m.status==='live'?'läuft gerade (Shot Map)':'aus der Shot Map'}</span>`:''}</td>
     <td><button class="ib" data-gact="del" data-id="${g.id}" aria-label="Spiel löschen">${armed==='g'+g.id?'?':'✕'}</button></td></tr>`}).join('');
 }
-function renderAdmin(){if(!S)return;renderSettings();renderSlides();renderSponsors();renderGames();$('#addr').textContent=location.href.split('#')[0].split('?')[0]}
-const SL=id=>S.slides.find(s=>s.id===id),SPN=id=>S.sponsors.find(s=>s.id===id),GM=id=>S.games.find(g=>g.id===id);
+function renderAdmin(){if(!S)return;renderTeams();renderSettings();renderSlides();renderSponsors();renderGames();$('#addr').textContent=location.href.split('#')[0].split('?')[0]}
+const SL=id=>S.slides.find(s=>s.id===id),SPN=id=>SPL().find(s=>s.id===id),GM=id=>S.games.find(g=>g.id===id);
 function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
 $('#s-dur').onchange=e=>{S.set.dur=+e.target.value;changed()};
 $('#s-every').onchange=e=>{S.set.every=+e.target.value;changed()};
@@ -891,13 +985,13 @@ $('#slides').addEventListener('click',e=>{const b=e.target.closest('[data-act]')
   }changed()});
 $('#slides').addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.act==='on'){SL(t.dataset.id).on=t.checked;changed();return}
-  if(t.dataset.eimg){const f=t.files[0],s=SL(t.dataset.eimg);if(!f||!s)return;toast('Bild wird hochgeladen …');
-    try{const blob=await shrink(f,s.type==='image'?2200:1800);const url=await upFile(blob,'bilder','jpg','image/jpeg');rmFile(s.img);s.img=url;changed();toast('Bild gespeichert')}catch(err){toast('Bild nicht hochgeladen: '+errMsg(err))}return}
-  if(t.dataset.evid){const f=t.files[0],s=SL(t.dataset.evid);if(!f||!s)return;
+  if(t.dataset.eimg){const f=t.files[0],s=SL(t.dataset.eimg),tm=TEAM;if(!f||!s)return;toast('Bild wird hochgeladen …');
+    try{const blob=await shrink(f,s.type==='image'?2200:1800);const url=await upFile(blob,'bilder','jpg','image/jpeg');rmFile(s.img);s.img=url;changed(tm);toast('Bild gespeichert')}catch(err){toast('Bild nicht hochgeladen: '+errMsg(err))}return}
+  if(t.dataset.evid){const f=t.files[0],s=SL(t.dataset.evid),tm=TEAM;if(!f||!s)return;
     if(f.size>50*1024*1024){toast('Das Video ist größer als 50 MB. Bitte kürzen oder auf YouTube hochladen.');t.value='';return}
     const ext=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'mp4',bar=$('#vp-'+s.id);if(bar){bar.hidden=false;bar.firstChild.style.width='30%'}
     toast('Video wird hochgeladen, das kann etwas dauern …');
-    try{const url=await upFile(f,'videos',ext,f.type||'video/mp4');if(bar)bar.firstChild.style.width='100%';rmFile(s.src);s.src=url;changed();toast('Video gespeichert')}catch(err){if(bar)bar.hidden=true;toast('Video nicht hochgeladen: '+errMsg(err))}}});
+    try{const url=await upFile(f,'videos',ext,f.type||'video/mp4');if(bar)bar.firstChild.style.width='100%';rmFile(s.src);s.src=url;changed(tm);toast('Video gespeichert')}catch(err){if(bar)bar.hidden=true;toast('Video nicht hochgeladen: '+errMsg(err))}}});
 $('#slides').addEventListener('input',e=>{const t=e.target;if(!t.dataset.ef)return;const s=SL(openEd);if(!s)return;s[t.dataset.ef]=t.dataset.ef==='secs'?(+t.value||''):t.value;save();const nm=t.closest('.si').querySelector('.nm');if(nm)nm.innerHTML=`${esc(s.title||TYPES[s.type])}<small>${esc(slideSummary(s))}</small>`});
 $('#add-slide').onclick=()=>{const t=$('#add-type').value,s={id:uid(),type:t,on:true};
   if(t==='clip')Object.assign(s,{title:'Neuer Clip',sub:'',url:'',start:'',end:'',secs:60});
@@ -909,17 +1003,22 @@ $('#add-slide').onclick=()=>{const t=$('#add-type').value,s={id:uid(),type:t,on:
 $('#sp-q').addEventListener('input',renderSponsors);
 $('#sponsors').addEventListener('change',async e=>{const t=e.target,s=SPN(t.dataset.id||t.dataset.slogo);if(!s)return;
   if(t.dataset.slogo){const f=t.files[0];if(!f)return;toast('Logo wird hochgeladen …');
-    try{const blob=await shrink(f,800);const url=await upFile(blob,'logos','jpg','image/jpeg');rmFile(s.logo);s.logo=url;changed();toast('Logo für '+s.name+' gespeichert')}catch(err){toast('Logo nicht hochgeladen: '+errMsg(err))}return}
+    try{const blob=await shrink(f,800);const url=await upFile(blob,'logos','jpg','image/jpeg');rmFile(s.logo);s.logo=url;changedSp();toast('Logo für '+s.name+' gespeichert')}catch(err){toast('Logo nicht hochgeladen: '+errMsg(err))}return}
   if(t.dataset.sf==='on')s.on=t.checked;else if(t.dataset.sf==='tier')s.tier=t.value;else if(t.dataset.sf==='name'){s.name=t.value.trim()||s.name}
-  changed()});
-$('#sponsors').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(!b)return;const s=SPN(b.dataset.id),i=S.sponsors.indexOf(s);
-  if(b.dataset.sact==='up'){move(S.sponsors,i,-1);changed();return}
-  if(b.dataset.sact==='del'){if(armed!=='s'+s.id){armed='s'+s.id;renderSponsors();setTimeout(()=>{if(armed==='s'+s.id){armed=null;renderSponsors()}},3000);return}S.sponsors.splice(i,1);armed=null;rmFile(s.logo);changed();toast(s.name+' entfernt')}});
-$('#sp-add').onclick=()=>{const n=$('#sp-new').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}S.sponsors.push({id:uid(),name:n,tier:'partner',on:true,logo:''});$('#sp-new').value='';changed();toast(n+' hinzugefügt, jetzt Logo hochladen')};
+  changedSp()});
+$('#sponsors').addEventListener('click',e=>{const b=e.target.closest('[data-sact]');if(!b)return;const s=SPN(b.dataset.id),i=SPL().indexOf(s);
+  if(b.dataset.sact==='up'){move(SPL(),i,-1);changedSp();return}
+  if(b.dataset.sact==='del'){if(armed!=='s'+s.id){armed='s'+s.id;renderSponsors();setTimeout(()=>{if(armed==='s'+s.id){armed=null;renderSponsors()}},3000);return}SPL().splice(i,1);armed=null;rmFile(s.logo);changedSp();toast(s.name+' entfernt')}});
+$('#sp-add').onclick=()=>{const n=$('#sp-new').value.trim();if(!n){toast('Bitte einen Namen eingeben');return}SPL().push({id:uid(),name:n,tier:'partner',on:true,logo:''});$('#sp-new').value='';changedSp();toast(n+' hinzugefügt, jetzt Logo hochladen')};
 $('#games').addEventListener('change',e=>{const t=e.target,g=GM(t.dataset.id);if(!g||!t.dataset.gf)return;g[t.dataset.gf]=t.dataset.gf==='abbr'?t.value.trim().toUpperCase():t.value;changed()});
 $('#games').addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if(!b)return;const g=GM(b.dataset.id);if(armed!=='g'+g.id){armed='g'+g.id;renderGames();setTimeout(()=>{if(armed==='g'+g.id){armed=null;renderGames()}},3000);return}S.games.splice(S.games.indexOf(g),1);armed=null;changed();toast('Spiel gelöscht')});
 $('#g-add').onclick=()=>{S.games.push({id:uid(),date:today(),time:'20:00',ha:'H',opp:'Neuer Gegner',abbr:'',gf:'',ga:''});changed()};
-$('#reset').onclick=()=>{if(armed!=='reset'){armed='reset';$('#reset').textContent='Wirklich alles zurücksetzen?';setTimeout(()=>{if(armed==='reset'){armed=null;$('#reset').textContent='Auf Ausgangsstand zurücksetzen'}},3000);return}armed=null;S=seed();save();$('#reset').textContent='Auf Ausgangsstand zurücksetzen';renderAdmin();toast('Zurückgesetzt')};
+// Spiele, die in der Kabinen-App dieser Mannschaft angelegt sind, in den Spielplan holen (vorhandene Termine bleiben unverändert)
+$('#g-imp').onclick=async()=>{const tm=TEAM;if(!await loadKB(tm)){toast('Kabinen-App nicht lesbar');return}if(tm!==TEAM)return;
+  const nw=KB.games.filter(g=>g.date&&g.opp&&!S.games.some(x=>x.date===g.date));
+  nw.forEach(g=>S.games.push({id:uid(),date:g.date,time:g.time||'',ha:g.home===false?'A':'H',opp:g.opp,abbr:'',gf:'',ga:''}));
+  if(nw.length)changed();toast(nw.length?nw.length+(nw.length===1?' Spiel übernommen':' Spiele übernommen'):KB.games.length?'Alle Spiele aus der Kabinen-App sind schon da':'In der Kabinen-App sind für '+teamOf(tm).name+' keine Spiele angelegt')};
+$('#reset').onclick=()=>{if(armed!=='reset'){armed='reset';$('#reset').textContent='Wirklich zurücksetzen?';setTimeout(()=>{if(armed==='reset'){armed=null;$('#reset').textContent='Diese Mannschaft zurücksetzen'}},3000);return}armed=null;setState(TEAM,normalize(seedTeam(TEAM)));save();$('#reset').textContent='Diese Mannschaft zurücksetzen';renderAdmin();toast('Zurückgesetzt')};
 $('#logout').onclick=$('#kout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(CACHE)}catch(e){}location.replace(HOME)};
 
 /* Dateien */
@@ -929,14 +1028,19 @@ function rmFile(url){const m=url&&String(url).split(PUB)[1];if(m&&sb)sb.storage.
 
 /* ---------- Bereiche ---------- */
 function setKiosk(on){
-  KIOSK=on;document.body.classList.toggle('kiosk',on);$('#kback').hidden=!(on&&canEdit());$('#kout').hidden=!(on&&ROLE==='tv');
-  if(on)wakeUi();fit();
+  KIOSK=on;document.body.classList.toggle('kiosk',on);const kb=$('#kback');kb.hidden=!(on&&ROLE);kb.href=canEdit()?'#bildschirm':'#steuerung';kb.textContent=canEdit()?'Verwaltung':'Steuerung';$('#kout').hidden=!(on&&ROLE==='tv');
+  if(on)wakeUi(8000);fit();
 }
+// Medien-Login am Handy: Steuerung zeigen. Am Fernseher oder PC: direkt der Bildschirm.
+const isPhone=()=>{try{return Math.min(screen.width,screen.height)<600&&matchMedia('(pointer:coarse)').matches}catch(e){return false}};
 function route(){
-  if(ROLE==='tv'||location.hash==='#tv'){setKiosk(true);$('#v-admin').hidden=true;$('#v-screen').hidden=false;fit();if(S)show(idx,true);return}
-  setKiosk(false);
-  const adm=location.hash==='#verwaltung';$('#v-admin').hidden=!adm;$('#v-screen').hidden=adm;$('#t-admin').setAttribute('aria-current',adm?'page':'false');$('#t-screen').setAttribute('aria-current',adm?'false':'page');
-  if(adm){clearTimeout(timer);st.innerHTML='';curKey='';renderAdmin()}else{fit();show(idx,false)}
+  const h=location.hash,remote=ROLE==='tv'&&h!=='#tv'&&(h==='#steuerung'||isPhone());
+  $('#rem').classList.toggle('solo',remote);$('#rc-edit').hidden=remote;$('#ract').hidden=!remote;document.querySelector('.tabs').hidden=remote;$('#sync').hidden=remote;
+  if(remote){setKiosk(false);clearTimeout(timer);st.innerHTML='';curKey='';$('#v-admin').hidden=true;$('#v-screen').hidden=true;renderTeams();return}
+  if(ROLE==='tv'||h==='#tv'){setKiosk(true);$('#v-admin').hidden=true;$('#v-screen').hidden=false;renderTeams();const sw=TEAM!==SCREEN;useTeam(SCREEN);fit();show(sw?0:idx,true);if(sw)loadKB().then(ok=>{if(ok){saveCache();refreshCurrent()}});return}
+  setKiosk(false);const sw=TEAM!==ETEAM;useTeam(ETEAM);renderTeams();if(sw)loadKB().then(ok=>{if(ok){refreshCurrent();if(!$('#v-admin').hidden)renderAdmin()}});
+  const adm=h==='#verwaltung';$('#v-admin').hidden=!adm;$('#v-screen').hidden=adm;$('#t-admin').setAttribute('aria-current',adm?'page':'false');$('#t-screen').setAttribute('aria-current',adm?'false':'page');
+  if(adm){clearTimeout(timer);st.innerHTML='';curKey='';renderAdmin()}else{fit();show(sw?0:idx,false)}
 }
 addEventListener('hashchange',()=>{if(READY)route()});
 document.addEventListener('fullscreenchange',fit);
@@ -960,18 +1064,24 @@ async function afterLogin(user){
   const r=mapRole(acc);
   if(!r){toHome(acc&&acc.status==='ok'?'kein':'zu');return}
   ROLE=r;
-  let s;try{s=await loadState();net(true)}catch(e){if(S&&ROLE==='tv'){net(false);setTimeout(()=>afterLogin(user),30000);return}gate('err',errMsg(e));return}
-  if(!s&&canEdit()){S=seed();await push()}
-  else if(s){const old=(s.v||1)<2;S=normalize(s);if(old&&canEdit())save()}
+  await loadTeams();
+  let rows;try{rows=await loadRows();net(true)}catch(e){if(S&&KIOSK&&ROLE==='tv'){net(false);setTimeout(()=>afterLogin(user),30000);return}gate('err',errMsg(e));return}
+  const old=rows.some(r=>r.id===ROW&&(r.state&&r.state.v||1)<2);
+  rows.forEach(takeRow);SCREEN=okTeam(SCREEN);
+  if(!rows.some(r=>r.id===ROW)){if(canEdit()){setState('km',seed());DIRTY.add('km');await push()}else delete ST.km}
+  else if(old&&canEdit())save('km');
+  let e0=null;try{e0=localStorage.getItem(ETEAMKEY)}catch(e){}ETEAM=okTeam(e0||SCREEN);
+  if(!ST.km){gate('empty');clearTimeout(waitT);waitT=setTimeout(()=>afterLogin(user),30000);return}
+  useTeam(ROLE==='tv'||location.hash==='#tv'?SCREEN:ETEAM);
   await Promise.all([loadSM(),loadIG(),loadKB()]);saveCache();
   subscribe();
-  if(!S){gate('empty');clearTimeout(waitT);waitT=setTimeout(()=>afterLogin(user),30000);return}
   gateEl.hidden=true;READY=true;route();
 }
 async function boot(){
+  try{localStorage.removeItem('gunners-medien-cache')}catch(e){}
   if(location.hash==='#tv'){setKiosk(true)}
   // Fernseher: letzten Stand sofort zeigen, auch wenn das Internet noch fehlt
-  try{const c=JSON.parse(localStorage.getItem(CACHE));if(c&&c.S&&location.hash==='#tv'){S=normalize(c.S);SM=c.SM||[];IGL=c.IGL||{};IGP=c.IGP||[];KB=c.KB||KB;lastOk=c.at||0;gateEl.hidden=true;fit();show(0,true)}}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem(CACHE));if(c&&c.ST&&c.ST.km&&location.hash==='#tv'){Object.keys(c.ST).forEach(t=>{ST[t]=normalize(c.ST[t])});if(Array.isArray(c.TEAMS)&&c.TEAMS.length)TEAMS=c.TEAMS;SCREEN=okTeam(c.SCREEN);SM=c.SM||[];IGL=c.IGL||{};IGP=c.IGP||[];Object.assign(KBS,c.KBS||{});useTeam(SCREEN);renderTeams();lastOk=c.at||0;gateEl.hidden=true;fit();show(0,true)}}catch(e){}
   if(!window.supabase){if(!S)gate('err','Die Anmeldung konnte nicht geladen werden. Prüfe die Internetverbindung.');else net(false);return}
   sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
   const {data}=await sb.auth.getSession();
@@ -988,11 +1098,11 @@ let lock=null;
 async function wake(){try{if(KIOSK&&'wakeLock' in navigator&&document.visibilityState==='visible')lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',wake);
 let idleT=null;
-function wakeUi(){document.body.classList.add('active');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.remove('active'),3000);wake()}
+function wakeUi(ms){document.body.classList.add('active');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.remove('active'),ms||(document.activeElement===$('#k-team')?12000:3000));wake()}
 ['mousemove','pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(KIOSK)wakeUi()}));
 $('#fsbtn').onclick=()=>{const d=document.documentElement;try{const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 // Neue Version auf GitHub: der Bildschirm lädt sich von selbst neu (alle 5 Minuten prüfen)
-const BUILD='d1a64f2009';
+const BUILD='4a9c953cc7';
 async function checkVersion(){
   if(!KIOSK)return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([0-9a-f]{10})'/);if(m&&m[1]!==BUILD)location.reload()}catch(e){}

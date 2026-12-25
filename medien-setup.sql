@@ -43,6 +43,13 @@ create policy md_insert on public.md_state for insert to authenticated
   with check (public.g_app('medien') in ('edit','admin'));
 create policy md_update on public.md_state for update to authenticated
   using (public.g_app('medien') in ('edit','admin')) with check (public.g_app('medien') in ('edit','admin'));
+-- Der Medien-Login (Nur Bildschirm) darf nur umschalten, welche Mannschaft läuft
+drop policy if exists md_screen_insert on public.md_state;
+drop policy if exists md_screen_update on public.md_state;
+create policy md_screen_insert on public.md_state for insert to authenticated
+  with check (id = 'screen' and public.g_app('medien') = 'tv');
+create policy md_screen_update on public.md_state for update to authenticated
+  using (id = 'screen' and public.g_app('medien') = 'tv') with check (id = 'screen' and public.g_app('medien') = 'tv');
 do $$ begin alter publication supabase_realtime add table public.md_state; exception when duplicate_object then null; end $$;
 
 -- 4. Speicher für hochgeladene Sponsor-Logos und Bilder (öffentlich lesbar, damit der Bildschirm sie zeigt)
@@ -80,12 +87,12 @@ do $$ begin
   end if;
 end $$;
 
--- 5b. Medien liest die Aufstellung der Kampfmannschaft aus der Kabinen-App (Spieler und Spiele)
+-- 5b. Medien liest die Aufstellungen aller Mannschaften aus der Kabinen-App (Spieler und Spiele)
 do $$ begin
   if to_regclass('public.kb_docs') is not null then
     execute 'drop policy if exists md_kb_read on public.kb_docs';
     execute $p$create policy md_kb_read on public.kb_docs for select to authenticated
-             using (team = 'km' and (key like 'player:%' or key like 'game:%') and public.g_app('medien') is not null)$p$;
+             using (key ~ '^([a-z0-9-]+/)?(player|game):' and public.g_app('medien') is not null)$p$;
     begin execute 'alter publication supabase_realtime add table public.kb_docs'; exception when duplicate_object then null; end;
   end if;
 end $$;
